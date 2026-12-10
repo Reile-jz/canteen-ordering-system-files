@@ -143,12 +143,15 @@ main.container > .alert {
 }
 
 /* ----- shop header -----
-   The 250px logo hangs ~100px below the 50px navbar, so the shop name sits
-   BESIDE it instead of under it (same solution as the shop2 build).
-   On tablet/desktop the name starts on the exact same vertical line as the
-   food picture below it (both are column 2 of the same 1fr 1fr grid), with
-   the "QCU Canteen / Canteen N" block on the far right of that column. */
+   The 250px logo has transparent padding below the 50px navbar bar, so
+   .shop-header sits right below the bar with position: relative; z-index: 1001
+   so clicks on the shop name are never blocked by transparent logo pixels.
+   Kainah Diner aligns on the left edge of .wrap (matching "Good food." below)
+   and "QCU Canteen / Canteen N" stays pinned on the right edge of .wrap. */
 .shop-header {
+    /* keep shop-header links clickable beneath the transparent logo overflow */
+    position: relative;
+    z-index: 1001;
     border-bottom: 1px solid var(--line);
     padding-top: 8px;
 }
@@ -156,7 +159,8 @@ main.container > .alert {
 .shop-header-inner {
     display: flex;
     flex-wrap: wrap;
-    justify-content: flex-end;
+    /* place shop name on the left and stall label on the right */
+    justify-content: space-between;
     align-items: center;
     gap: 1rem clamp(1.5rem, 7vw, 5.5rem);
     padding-top: 22px;
@@ -190,9 +194,9 @@ main.container > .alert {
 }
 
 /* tablet + desktop: the header uses the SAME grid as .overview-grid (same
-   two columns AND the same column gap), so the shop name starts on the exact
-   vertical line of the food picture below it, and the stall label sits at the
-   right end of that column, right beside the name. */
+   two columns AND the same column gap), with Kainah Diner in column 1
+   (aligned with "Good food. Between classes.") and the stall label on the
+   right end of column 2 (aligned with the food photo right edge). */
 @media (min-width: 720px) {
     .shop-header-inner {
         display: grid;
@@ -204,8 +208,10 @@ main.container > .alert {
     }
 
     .shop-name {
-        grid-column: 2;
+        /* align left edge with the left column ("Good food." / page headings) */
+        grid-column: 1;
         grid-row: 1;
+        justify-self: start;
     }
 
     .shop-where {
@@ -813,10 +819,295 @@ main.container > .alert {
     font-size: 0.88rem;
 }
 
+/* ----- checkout (from shop2-main/style.css) -----
+   Two-column layout, cream summary card, choice cards, and input styling
+   so buyer/checkout.php matches the shop2 Overview and Menu design. */
+.checkout-wrap {
+    /* keep generous breathing room above the footer */
+    padding-bottom: 3rem;
+}
+
+.label.accent {
+    /* highlight Free pickup label in wine */
+    color: var(--wine);
+}
+
+.back-link,
+.edit-link {
+    /* inline text link matching shop2's back/edit links */
+    color: var(--wine);
+    font-weight: 600;
+    font-size: 0.88rem;
+    text-decoration: none;
+}
+
+.back-link:hover,
+.edit-link:hover {
+    /* underline feedback on hover */
+    text-decoration: underline;
+}
+
+.summary-card {
+    /* cream card container for the order summary */
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    padding: 1.1rem 1.2rem;
+}
+
+.summary-head {
+    /* top ORDER SUMMARY + item count row */
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.76rem;
+    letter-spacing: 0.06em;
+    margin: 0 0 0.7rem;
+    padding-bottom: 0.7rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.summary-lines {
+    /* item list inside the summary card */
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0.6rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.summary-lines li {
+    /* item name left, price right */
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.35rem 0;
+    font-size: 0.93rem;
+}
+
+.summary-lines .none {
+    /* muted placeholder when cart is empty */
+    color: var(--muted);
+    font-style: italic;
+}
+
+.totals {
+    /* subtotal / pickup / grand total definition list */
+    margin: 0.6rem 0 0;
+}
+
+.totals div {
+    /* row layout for each total line */
+    display: flex;
+    justify-content: space-between;
+    padding: 0.25rem 0;
+    color: var(--muted);
+    font-size: 0.93rem;
+}
+
+.totals dt,
+.totals dd {
+    /* reset browser default dd margin */
+    margin: 0;
+}
+
+.totals .grand {
+    /* prominent final total row */
+    color: var(--text);
+    font-weight: 700;
+    align-items: baseline;
+    border-top: 1px solid var(--line);
+    margin-top: 0.5rem;
+    padding-top: 0.8rem;
+}
+
+.totals .grand dd {
+    /* large serif wine price matching shop2 */
+    color: var(--wine);
+    font-family: var(--serif);
+    font-size: 2rem;
+    font-weight: 400;
+    line-height: 1;
+}
+
+.checkout-grid {
+    /* single column on phones, two columns at 720px+ */
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-top: 1.4rem;
+}
+
+.field {
+    /* vertical spacing for form inputs */
+    margin: 1rem 0;
+}
+
+.field label {
+    /* bold label above input */
+    display: block;
+    font-weight: 600;
+    font-size: 0.9rem;
+    margin-bottom: 0.4rem;
+}
+
+.field input[type="time"],
+.field input[type="text"],
+.field input[type="file"] {
+    /* shop2 input box styling */
+    width: 100%;
+    min-height: 50px;
+    padding: 0.7rem 0.9rem;
+    background: var(--card);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 6px;
+    font-family: var(--sans);
+    font-size: 16px;
+    color: var(--text);
+}
+
+.field input:focus {
+    /* sky focus ring matching shop2 */
+    outline: 3px solid var(--sky);
+    outline-offset: 0;
+    border-color: var(--wine);
+}
+
+.help {
+    /* helper text below inputs */
+    font-size: 0.82rem;
+    color: var(--muted);
+    margin: 0.4rem 0 0;
+}
+
+.checkout-main hr {
+    /* section divider inside left checkout column */
+    border: 0;
+    border-top: 1px solid var(--line);
+    margin: 1.8rem 0;
+}
+
+.checkout-main .h2 {
+    /* spacing under section headings */
+    margin-bottom: 0.6rem;
+}
+
+.strong {
+    /* bold stall / buyer label */
+    font-weight: 600;
+    margin: 0.2rem 0 0.8rem;
+}
+
+.choices {
+    /* radio card group */
+    border: 0;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    gap: 0.6rem;
+}
+
+.choice {
+    /* individual selectable payment choice card */
+    display: flex;
+    gap: 0.8rem;
+    align-items: flex-start;
+    padding: 0.9rem 1rem;
+    border: 1.5px solid var(--line);
+    border-radius: 6px;
+    background: var(--card);
+    cursor: pointer;
+}
+
+.choice input {
+    /* wine radio accent */
+    margin-top: 0.3rem;
+    accent-color: var(--wine);
+    width: 18px;
+    height: 18px;
+    flex: none;
+}
+
+.choice strong {
+    /* choice title */
+    display: block;
+}
+
+.choice small {
+    /* choice subtitle */
+    display: block;
+    color: var(--muted);
+    font-size: 0.82rem;
+}
+
+.choice.is-selected {
+    /* selected payment choice highlight */
+    background: var(--sky-soft);
+    border-color: var(--sky);
+}
+
+.ewallet-box {
+    /* QR upload box shown when E-Wallet is chosen */
+    margin-top: 1rem;
+    padding: 1rem;
+    background: var(--card);
+    border: 1.5px dashed var(--line-strong);
+    border-radius: 6px;
+}
+
+.checkout-side {
+    /* right sticky column on tablet/desktop */
+    display: grid;
+    gap: 1rem;
+    align-content: start;
+}
+
+.checkout-side .section-head {
+    /* zero extra margin above summary card */
+    margin: 0;
+}
+
+.after {
+    /* pickup instruction note under summary */
+    margin: 0;
+    font-size: 0.93rem;
+}
+
+.checkout-empty {
+    /* prompt card when not logged in or cart is empty */
+    margin-top: 1.4rem;
+    background: var(--card);
+    border: 1px dashed var(--line-strong);
+    border-radius: 8px;
+    padding: 2rem 1.4rem;
+    display: grid;
+    gap: 0.85rem;
+    justify-items: start;
+}
+
+.checkout-empty-actions {
+    /* action buttons row in prompt card */
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 0.25rem;
+}
+
 /* ----- tablet / desktop spacing ----- */
 @media (min-width: 720px) {
     :root {
         --gutter: 32px;
+    }
+
+    .checkout-grid {
+        /* 2-column checkout grid matching shop2-main */
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        gap: 2.4rem;
+        align-items: start;
+    }
+
+    .checkout-side {
+        /* stick summary column while scrolling form */
+        position: sticky;
+        top: 70px;
     }
 
     .item {
@@ -871,6 +1162,11 @@ main.container > .alert {
         --gutter: 40px;
     }
 
+    /* wider column gap between checkout form and summary on desktop */
+    .checkout-grid {
+        gap: 3.5rem;
+    }
+
     /* keep the header grid on the same column line as the overview grid */
     .shop-header-inner {
         column-gap: 3.5rem;
@@ -922,13 +1218,13 @@ main.container > .alert {
     }
 
     .shop-header-inner {
-        /* phones: the name stacks above the stall label, both right-aligned */
-        flex-direction: column;
+        /* phones: shop name left (aligned with page headings) and stall label right */
+        flex-direction: row;
         flex-wrap: wrap;
-        align-items: flex-end;
-        justify-content: flex-end;
-        gap: 0.15rem;
-        padding-top: 8px;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        padding-top: 12px;
         padding-bottom: 12px;
     }
 

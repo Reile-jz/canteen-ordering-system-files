@@ -261,7 +261,8 @@ a {
     transition-duration: 0.08s;
 }
 
-.cart-btn[aria-current="page"] {
+/* higher specificity than .navbar nav a[aria-current="page"] so milk text stays visible */
+.navbar nav a.cart-btn[aria-current="page"] {
     background: var(--wine);
     border-color: var(--wine);
     color: var(--milk);

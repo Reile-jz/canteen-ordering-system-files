@@ -21,6 +21,8 @@ $page_title = $shop['shop_name'] . " Menu - QCU C.O.S.T.";
 $extra_css = ['css/shop.css'];
 /* shop2's own navbar (Overview · Menu · Checkout · Log-in · cart) */
 $nav_context = 'shop';
+/* pass current shop id to the navbar so Checkout links keep the active stall */
+$nav_shop_id = $shop_id;
 
 /* Adding to the cart sends the buyer back to this page with a flash message
    (actions/cart_process.php always redirects to shop_menu.php?shop_id=N).

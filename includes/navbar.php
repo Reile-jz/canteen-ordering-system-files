@@ -33,6 +33,10 @@ $nav_contact_href = $nav_is_home ? '#contact' : BASE_URL . 'index.php#contact';
    --------------------------------------------------------------- */
 $nav_is_shop = (($nav_context ?? '') === 'shop');
 $nav_hero = $nav_is_home || $nav_is_shop;
+/* resolve active shop id for shop-context links (Overview / Menu / Checkout) */
+$nav_shop_id = (int) ($nav_shop_id ?? $_GET['shop_id'] ?? $_SESSION['cart_shop_id'] ?? 1);
+/* flag so checkout.php and shop_menu.php share the exact same shop navbar */
+$nav_is_checkout = ($nav_script === 'checkout.php');
 
 if (!function_exists('statusBadge')) {
     function statusBadge($status) {
@@ -83,11 +87,20 @@ if (!function_exists('statusBadge')) {
             <?php if ($nav_is_shop): ?>
                 <!-- Shop bar — identical to "MADE BY ME AND BY RHIAN/shop2-main":
                      Overview · Menu · Checkout · Log-in · cart.
-                     Overview/Menu switch views on this page (#overview / #menu);
-                     Checkout is the real buyer/checkout.php. -->
-                <li><a href="#overview" data-nav="overview" class="active">Overview</a></li>
-                <li><a href="#menu" data-nav="menu">Menu</a></li>
-                <li><a href="<?= BASE_URL ?>buyer/checkout.php">Checkout</a></li>
+                     On shop_menu.php, Overview/Menu switch views (#overview / #menu);
+                     on checkout.php, they link back to shop_menu.php?shop_id=N#overview / #menu. -->
+                <li>
+                    <a href="<?= $nav_is_checkout ? (BASE_URL . 'buyer/shop_menu.php?shop_id=' . $nav_shop_id . '#overview') : '#overview' ?>"
+                       data-nav="overview"<?= !$nav_is_checkout ? ' class="active"' : '' ?>>Overview</a>
+                </li>
+                <li>
+                    <a href="<?= $nav_is_checkout ? (BASE_URL . 'buyer/shop_menu.php?shop_id=' . $nav_shop_id . '#menu') : '#menu' ?>"
+                       data-nav="menu">Menu</a>
+                </li>
+                <li>
+                    <a href="<?= BASE_URL ?>buyer/checkout.php?shop_id=<?= $nav_shop_id ?>"
+                       <?= $nav_is_checkout ? 'class="active" aria-current="page"' : '' ?>>Checkout</a>
+                </li>
 
                 <!-- Log-in turns into the buyer's first name once signed in -->
                 <li>
@@ -96,8 +109,9 @@ if (!function_exists('statusBadge')) {
                             <i class="fa-solid fa-user"></i><span><?= htmlspecialchars($nav_first !== '' ? $nav_first : 'Account') ?></span>
                         </a>
                     <?php else: ?>
+                        <!-- pass current URL so login returns to this shop/checkout page -->
                         <a href="#" class="login-btn" title="Log-in / Sign Up"
-                           onclick="openAuthModal('login'); return false;">
+                           onclick="openAuthModal('login', window.location.href); return false;">
                             <i class="fa-solid fa-user"></i><span>Log-in</span>
                         </a>
                     <?php endif; ?>

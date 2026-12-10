@@ -1230,9 +1230,12 @@ main.container{
 }
 
 /* the real shop description under the shop name */
-.sbcard-desc{
+.sb .sbcard-desc{
+   /* override .sb p { width: 50% } so descriptions wrap at 320px instead of 150px */
+   width: auto;
    margin: 4px 0 0 15px;
-   max-width: 300px;
+   /* 320px fits both Canteen 1 and Canteen 2 descriptions in 2 lines */
+   max-width: 320px;
    text-align: left;
    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
    font-size: 0.85rem;
@@ -1242,6 +1245,8 @@ main.container{
 
 /* keep the name + button apart when the description makes the card taller */
 .sbcard .c-footer{
+   /* keep both shop cards the same compact height (matching Canteen 2) */
+   min-height: 112px;
    gap: 12px;
    align-items: flex-end;
 }
