@@ -1263,18 +1263,18 @@ main.container{
 /* tablet & smaller (<= 1023px): fluid widths, zero horizontal overflow */
 @media (max-width: 1023px){
    .content{
-      /* fill the first viewport on tablet/mobile so About C.O.S.T. sits at the bottom like desktop */
+      /* fill the first viewport on tablet/mobile so About C.O.S.T. sits near the bottom like desktop */
       margin: 0;
-      padding: 48px 24px 36px;
+      padding: 56px 24px 64px;
       min-height: calc(100svh - 80px);
       display: flex;
       flex-direction: column;
       align-items: flex-start;
    }
    .content > a{
-      /* push the About C.O.S.T. CTA to the bottom of the first screen */
-      margin-top: auto;
-      padding-top: 24px;
+      /* keep the CTA grouped cleanly below the paragraph, lifted comfortably above the bottom edge */
+      margin-top: 8px;
+      padding-top: 0;
    }
    .content h2{
       font-size: clamp(3.2rem, 11vw, 6.2rem);
@@ -1284,10 +1284,14 @@ main.container{
    }
    .line{
       width: min(320px, 85%);
-      margin: 14px 0 18px;
+      margin: 14px 0 0;
    }
    .content p{
+      /* expand space between the red line and the tagline to fill the hero proportionately */
+      margin-top: auto;
       margin-left: 0;
+      margin-bottom: 18px;
+      padding-top: 28px;
       max-width: 600px;
    }
    .content .btn{
@@ -1371,7 +1375,7 @@ main.container{
 /* mobile phones (<= 600px): single-column cards & comfortable touch targets */
 @media (max-width: 600px){
    .content{
-      padding: 36px 20px 32px;
+      padding: 44px 20px 56px;
       min-height: calc(100svh - 80px);
    }
    .content h2{
