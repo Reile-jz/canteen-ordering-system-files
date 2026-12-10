@@ -13,17 +13,27 @@
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- PLATFORM BAR: QCU C.O.S.T. brand (platform logo) -->
-  <div class="platform-bar">
-    <div class="wrap platform-bar-inner">
+  <!-- PLATFORM NAVBAR
+       Styled after the unified Home build (MADE BY ME AND BY RHIAN/unified):
+       translucent rounded bar, cream border, platform logo, blue nav links
+       and red underline for the active step. The original tab items, data-tab
+       attributes and cart counters are kept exactly as they were. -->
+  <header class="navbar">
+    <div class="wrap navbar-inner">
       <a class="brand" href="#overview" aria-label="QCU C.O.S.T. home">
-        <span class="brand-qcu">QCU</span>
-        <span class="brand-divider" aria-hidden="true"></span>
-        <span class="brand-cost">C.O.S.T.</span>
+        <img class="logo" src="img/costlogo.jpg.png" alt="QCU C.O.S.T. logo" />
       </a>
+      <nav class="tabs" aria-label="Order steps">
+        <ul class="tabs-inner">
+          <li><a href="#overview" data-tab="overview">Overview</a></li>
+          <li><a href="#menu" data-tab="menu">Menu</a></li>
+          <li><a href="#cart" data-tab="cart">Cart <span class="tab-count">(<span data-cart-count>0</span>)</span></a></li>
+          <li><a href="#checkout" data-tab="checkout">Checkout</a></li>
+        </ul>
+      </nav>
       <span class="platform-tag">Order &amp; Pick up</span>
     </div>
-  </div>
+  </header>
 
   <!-- SHOP HEADER -->
   <header class="shop-header">
@@ -32,16 +42,6 @@
       <p class="shop-where">QCU Canteen<strong>Shop #2</strong></p>
     </div>
   </header>
-
-  <!-- TABS -->
-  <nav class="tabs" aria-label="Order steps">
-    <div class="wrap tabs-inner">
-      <a href="#overview" data-tab="overview">Overview</a>
-      <a href="#menu" data-tab="menu">Menu</a>
-      <a href="#cart" data-tab="cart">Cart <span class="tab-count">(<span data-cart-count>0</span>)</span></a>
-      <a href="#checkout" data-tab="checkout">Checkout</a>
-    </div>
-  </nav>
 
   <main id="main" tabindex="-1">
 
@@ -354,11 +354,33 @@
     <strong data-cart-total>₱0</strong>
   </a>
 
-  <footer class="site-footer">
-    <div class="wrap footer-inner">
-      <span class="mono">QCU / C.O.S.T.</span>
-      <span>Kainah Diner · Main Canteen – Stall 2</span>
+  <!-- FOOTER — same component/spacing as the unified Home footer -->
+  <footer class="endd">
+    <div class="endd-container">
+      <div class="endd-section">
+        <h3>C.O.S.T.</h3>
+        <p>Kainah Diner · Main Canteen – Stall 2. Order ahead, pick up at the counter, and pay when you collect.</p>
+      </div>
+
+      <div class="endd-section">
+        <h3>Quick Links</h3>
+        <a href="#overview">Overview</a><br>
+        <a href="#menu">Menu</a><br>
+        <a href="#cart">Cart</a><br>
+        <a href="#checkout">Checkout</a>
+      </div>
+
+      <div class="endd-section">
+        <h3>Connect</h3>
+        <!-- same platform contact details as the unified Home footer -->
+        <p>📧 Email: costcanteen@gmail.com</p>
+        <p>📍 Location: QCU, Quezon City, Philippines</p>
+        <p>📞 Phone: +63 345 678 6767</p>
+      </div>
     </div>
+
+    <hr>
+    <p class="copyright">© 2026 C.O.S.T. All rights Reserved.</p>
   </footer>
 
   <script src="script.js"></script>

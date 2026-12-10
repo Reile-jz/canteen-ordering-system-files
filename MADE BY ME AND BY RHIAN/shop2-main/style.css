@@ -1,12 +1,14 @@
 /* =========================================================
    Kainah Diner — QCU C.O.S.T. Shop #2
-   Palette: WINE #930400 · MILK #fff7e6 · HEAVENLY #95baeb
+   Palette: unified Home palette — WINE #930400 · MILK #fff7e6 ·
+            CREAM #F8F5F0 · SKY #69a0e8 · BROWN #5C4033
    Breakpoints: mobile (<720) · tablet (720–1023) · desktop (1024+)
    ========================================================= */
 :root{
   --wine:#930400; --wine-dark:#6f0300; --wine-soft:rgba(147,4,0,.08);
   --milk:#fff7e6; --milk-deep:#f8ecd2; --card:#fffbf2;
-  --sky:#95baeb; --sky-soft:#dde9f9; --sky-ink:#27456f;
+  --cream:#F8F5F0; --brown:#5C4033;
+  --sky:#69a0e8; --sky-soft:#dde9f9; --sky-ink:#27456f;
   --ink:#2b1b18; --muted:#6d5b55; --line:#e6d6b8; --line-strong:#d2bd98;
   --ok:#356c4a; --danger:#b3261e;
   --serif:'Bree Serif',Georgia,serif;
@@ -42,28 +44,70 @@ h3{font-family:var(--serif);font-weight:400;margin:0}
 .label{color:var(--muted)}
 .label.accent{color:var(--wine)}
 
-/* ----- Platform bar (logo) ----- */
-.platform-bar{background:var(--wine);color:var(--milk)}
-.platform-bar-inner{display:flex;justify-content:space-between;align-items:center;min-height:42px}
-.brand{display:inline-flex;align-items:center;gap:.45rem;text-decoration:none;color:var(--milk)}
-.brand-qcu{font-weight:800;letter-spacing:.02em;font-size:1rem}
-.brand-divider{width:1px;height:1.2rem;background:var(--milk);opacity:.55}
-.brand-cost{font-weight:600;letter-spacing:.03em;font-size:1.05rem}
-.platform-tag{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;text-transform:uppercase}
+/* ----- Platform navbar (rebuilt from the unified Home navbar) -----
+   Same language as unified/css/style.css: translucent rounded bar with a
+   cream border, the platform logo on the left, blue nav links in the
+   middle and the platform tag on the right. The original .tabs element and
+   its data-tab links are reused, so script.js keeps working unchanged. */
+.navbar{
+  /* sticky so the order steps stay reachable while scrolling (the old
+     .tabs bar was sticky too) */
+  position:sticky;top:10px;z-index:50;
+  width:calc(100% - 2 * var(--gutter));
+  max-width:var(--max);
+  margin:16px auto 0;
+  background:rgba(255,255,255,.60);
+  backdrop-filter:blur(15px);
+  -webkit-backdrop-filter:blur(15px);
+  border:3px solid var(--milk);
+  border-radius:50px;
+  box-shadow:0 6px 20px rgba(147,4,0,.08);
+}
+/* one flex row: logo · links · tag */
+.navbar-inner{
+  display:flex;align-items:center;gap:.7rem;
+  width:100%;
+  margin:0 auto;
+  padding:6px 12px;
+}
+/* logo link (platform brand) */
+.brand{display:inline-flex;align-items:center;flex:none;text-decoration:none;color:var(--wine)}
+.logo{
+  height:44px;width:auto;max-width:130px;
+  object-fit:contain;border-radius:8px;
+  display:block;
+}
+/* right-aligned tag, matches the old platform bar text */
+.platform-tag{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--wine);white-space:nowrap}
+
+/* ----- Nav links (formerly the .tabs bar) ----- */
+.tabs{flex:1;display:flex;justify-content:flex-end;min-width:0}
+.tabs-inner{display:flex;align-items:center;gap:.15rem;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
+.tabs-inner::-webkit-scrollbar{display:none}
+.tabs a{
+  display:inline-block;padding:.5rem .8rem;border-radius:999px;
+  text-decoration:none;color:var(--sky);font-size:.95rem;font-weight:500;
+  border-bottom:2px solid transparent;white-space:nowrap;
+  transition:color .25s ease,background-color .25s ease;
+}
+.tabs a:hover{color:var(--wine);font-weight:700;background:var(--wine-soft)}
+/* active step = red text + underline, same cue as the Home navbar */
+.tabs a[aria-current="page"]{color:var(--wine);font-weight:700;border-bottom-color:var(--wine)}
+.tab-count{font-size:.85em}
 
 /* ----- Shop header ----- */
+/* (kept as-is; the old sticky .tabs block was removed because the tabs now
+   live inside the navbar above) */
 .shop-header{border-bottom:1px solid var(--line)}
 .shop-header-inner{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-top:22px;padding-bottom:22px}
 .shop-name{font-family:var(--serif);color:var(--wine);font-size:clamp(1.7rem,5.5vw,2.4rem);text-decoration:none;line-height:1}
 .shop-where{margin:0;text-align:right;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.5}
 .shop-where strong{display:block;color:var(--ink);font-weight:500;font-size:.85rem}
 
-/* ----- Tabs ----- */
-.tabs{position:sticky;top:0;z-index:30;background:var(--milk);border-bottom:1px solid var(--line)}
-.tabs-inner{display:flex;gap:0}
-.tabs a{flex:1 1 0;text-align:center;padding:.95rem .25rem;text-decoration:none;color:var(--muted);font-size:.9rem;font-weight:500;border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
-.tabs a:hover{color:var(--wine)}
-.tabs a[aria-current="page"]{color:var(--wine);font-weight:700;border-bottom-color:var(--wine)}
+/* ----- Tabs -----
+   (removed) The old full-width sticky tab bar is gone; the same .tabs links
+   now live inside .navbar above. Removing these rules stops them from
+   overriding the navbar layout. */
 
 /* ----- Buttons ----- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.75rem;min-height:48px;padding:.75rem 1.2rem;border-radius:6px;border:1.5px solid transparent;font-weight:600;font-size:.95rem;text-decoration:none;cursor:pointer;transition:background .15s,color .15s,transform .05s}
@@ -242,15 +286,53 @@ input[aria-invalid="true"]{border-color:var(--danger)}
 .proto summary{cursor:pointer;font-size:.85rem;color:var(--muted);min-height:32px;display:flex;align-items:center}
 .proto .btn{margin-top:.5rem}
 
-/* ----- Footer ----- */
-.site-footer{border-top:1px solid var(--line);margin-top:1rem;color:var(--muted);font-size:.78rem}
-.footer-inner{display:flex;justify-content:space-between;gap:1rem;padding-top:1.2rem;padding-bottom:1.2rem;flex-wrap:wrap}
+/* ----- Footer -----
+   Same component as the unified Home build (unified/css/style.css §9):
+   translucent cream panel, 3-column grid, spaced uppercase headings,
+   link rhythm + gentle hover slide, centred divider, responsive stack. */
+.endd{
+  background:rgba(255,255,255,.70);
+  backdrop-filter:blur(15px);
+  -webkit-backdrop-filter:blur(15px);
+  color:var(--wine);
+  padding:48px 50px 22px;
+  border:3px solid var(--cream);
+  /* thin blue accent line ties the footer to the navbar/cards */
+  border-top:1px solid rgba(105,160,232,.45);
+}
+/* 3 columns with generous breathing room */
+.endd-container{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:1.5fr 1fr 1.3fr;gap:48px;align-items:start}
+.endd-section{width:100%}
+/* readable paragraph rhythm */
+.endd-section p{margin:0 0 10px;line-height:1.7;font-size:14.5px}
+/* small, spaced-out headings look more modern than bold defaults */
+.endd-section h3{color:var(--sky);margin:0 0 14px;font-size:1.05rem;letter-spacing:.6px;text-transform:uppercase}
+.endd-section a{text-decoration:none;color:var(--wine);display:inline-block;padding:3px 0;line-height:1.8;font-size:14px;transition:color .25s ease,padding-left .25s ease}
+/* links slide slightly and turn blue — matches the navbar hover */
+.endd-section a:hover{color:var(--sky);padding-left:6px}
+/* centred, softened divider instead of an edge-to-edge line */
+.endd hr{max-width:1100px;margin:36px auto 16px;border:none;border-top:1px solid rgba(105,160,232,.45)}
+.copyright{text-align:center;margin:0;padding-bottom:8px;font-size:13px;letter-spacing:.3px}
+/* footer stacks cleanly on tablets / phones */
+@media (max-width:900px){
+  .endd{padding:36px 24px 20px}
+  .endd-container{grid-template-columns:1fr;gap:28px}
+  .endd hr{margin:28px auto 14px}
+}
+
+/* keep the navbar readable on small phones: the tag is decorative */
+@media (max-width:520px){
+  .platform-tag{display:none}
+  .logo{height:36px}
+  .tabs a{padding:.45rem .5rem;font-size:.88rem}
+}
 
 /* =========== TABLET (720+) =========== */
 @media (min-width:720px){
   :root{--gutter:32px}
-  .tabs-inner{justify-content:flex-start;gap:2.2rem}
-  .tabs a{flex:0 0 auto;padding:1rem .2rem;font-size:.95rem}
+  /* nav links stay inline inside the navbar (the old rules here spaced out a
+     full-width tab bar; those no longer apply) */
+  .tabs-inner{justify-content:flex-end;gap:.2rem}
   .overview-grid{grid-template-columns:1fr 1fr;align-items:center;gap:2rem 2.2rem}
   .overview-photo img{aspect-ratio:1/1}
   .overview-photo{grid-column:2;grid-row:1}
