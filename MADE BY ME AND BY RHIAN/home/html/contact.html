@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+      <head>
+          <title>About Us</title>
+          
+          <link rel="stylesheet" href="../css/style.css">
+          <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+        
+      </head>
+      <body>
+       
+            <div class="container"> 
+            <div class="navbar">
+                    <img src="../images/costlogo.jpg.png" class="logo anim">
+                <nav class="anim">
+                    <ul>  
+                        <li><a href="../html/Home.html">Home</a></li>          
+                        <li><a href="../html/Menu.html">Menu</a></li>
+                        <li><a href="../html/About.html" >About</a></li>
+                        <li><a href="../html/Contact.html" class="active">Contact</a></li>
+                        <li><a href="#" class="login-btn" onclick="openModal('loginModal'); return false;"><i class="fa-solid fa-user"></i><span id="login-status">Log-in</span></a></li>
+                        <li><a href="#" class="cart-btn" onclick="openModal('cartModal')"><i class="fa-solid fa-shopping-cart"></i>Cart<span id="cart-count">(0)</span></a></li>
+                        </ul>
+                </nav>
+            </div>
+            </div>
+
+            <section class="c-page">
+                <div class="contact-box">
+
+            <div class="contact-info">
+
+                <h3>Contact Us</h3>
+                <hr>
+                <p>📍 C.O.S.T. Canteen <br> QCU, Quezon City, Philippines</p>
+                <hr>
+                <p>📞 +63 345 678 6767</p>
+                <hr>
+                <p>📧 costcanteen@gmail.com</p>
+                <hr>
+                <p>🕒 Mon - Sat | 6:00 AM - 9:00 PM</p>
+
+            </div>
+
+            <div class="contact-form">
+
+                <h3>Send Us a Message</h3>
+
+                <form onsubmit="sendInquiry(event)">
+
+            <label>Full Name</label>
+            <input type="text" id="inq-name">
+
+            <label>Email Address</label>
+            <input type="email" id="inq-email">
+
+            <label>Subject</label>
+            <input type="text" id="inq-subject">
+
+            <label>Message</label>
+            <textarea rows="5" id="inq-message"></textarea>
+
+            <button type="submit">
+                Send Message
+            </button>
+
+        </form>
+
+        <div id="inquiry-result"></div>
+
+            </div>
+
+        </div>
+                </section>
+
+ <footer class="endd">
+
+                    <div class="endd-container">
+
+                    <div class="endd-section">
+                                <h3>C.O.S.T.</h3>
+                                <p>Making canteen ordering faster, easier, and more convenient for every student. Browse stalls, place orders, and skip the lines with ease.</p>
+                        </div>
+
+                        <div class="endd-section">
+                            <h3> Quick Links</h3>
+                                    <a href="Home.html">Home</a><br>   
+                                    <a href="Menu.html" >Menu</a><br> 
+                                    <a href="About.html">About</a><br> 
+                                    <a href="Contact.html">Contact</a>
+                        </div>
+
+                        <div class="endd-section">
+                            <h3> Connect</h3>
+                            <p>📧 Email: costcanteen@gmail.com</p>
+                            <p>📍 Location: QCU, Quezon City, Philippines</p>
+                            <p>📞 Phone: +63 345 678 6767</p>
+                        </div>
+                        </div>
+
+                        <hr>
+                        <p class="copyright">
+                        © 2026 C.O.S.T.
+                        All rights Reserved.            </p>
+
+
+
+
+                    </footer>
+
+                
+                 <div id="loginModal" class="modal">
+
+                <div class="modal-content login-modal">
+
+                    <span class="close"
+                    onclick="closeModal('loginModal')">
+                        ×
+                    </span>
+
+                    <h2>Welcome Back</h2>
+
+                    <p class="login-subtitle">
+                        Log in to continue your C.O.S.T. experience.
+                    </p>
+
+                    <form>
+
+                        <label>Email Address</label>
+                        <input type="email"
+                        placeholder="Enter your email">
+
+                        <label>Password</label>
+                        <input type="password"
+                        placeholder="Enter your password">
+
+                        <button type="button"
+                        class="login-btn" onclick="loginUser()">
+                            Log In
+                        </button>
+
+                    </form>
+
+                    <p class="signup-link">
+                        Don't have an account?
+
+                        <a href="#" onclick="closeModal('loginModal'); openModal('signupModal'); return false;">Sign Up</a>
+                        
+                    </p>
+
+                </div>
+
+            </div>
+            <div id="signupModal" class="modal">
+
+                <div class="modal-content login-modal">
+
+                    <span class="close"
+                    onclick="closeModal('signupModal')">
+                        ×
+                    </span>
+
+                    <h2>Create Account</h2>
+
+                    <p class="login-subtitle">
+                        Join C.O.S.T. today and start ordering with ease.
+                    </p>
+
+                    <form>
+
+                        <label>Full Name</label>
+                        <input type="text"
+                        id="signup-name"
+                        placeholder="Enter your full name">
+
+                        <label>Email Address</label>
+                        <input type="email"
+                        placeholder="Enter your email">
+
+                        <label>Password</label>
+                        <input type="password"
+                        placeholder="Create a password">
+
+                        <label>Confirm Password</label>
+                        <input type="password"
+                        placeholder="Confirm password">
+
+                        <div id="signup-message"></div>
+                        <button type="button"
+                        class="login-btn" onclick="signupUser()">
+                            Sign Up
+                        </button>
+
+                    </form>
+
+                    <p class="signup-link">
+                        Already have an account?
+
+                    <a href="#" onclick="closeModal('signupModal'); openModal('loginModal'); return false;">Log In</a>
+                    </p>
+
+                </div>
+
+            </div>
+
+
+        <script src="../js/script.js"></script>
+      </body> 
+
+</html>

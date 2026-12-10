@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<!-- ==========================================================================
+     C.O.S.T. — SINGLE-PAGE BUILD  (one HTML / one CSS / one JS)
+     --------------------------------------------------------------------------
+     Combines the five pages of "MADE BY ME AND BY RHIAN/home/html" into one
+     document:
+
+        Home         -> <div class="view" data-view="home">          (view-home)
+        About        -> <div class="view" data-view="about">         (view-about)
+        Contact      -> <div class="view" data-view="contact">       (view-contact)
+        My Orders    -> <div class="view" data-view="orders">        (view-orders)
+        Confirmation -> <div class="view" data-view="confirmation">  (view-confirmation)
+
+     Navigation is hash based (#home, #about, #contact, #orders,
+     #confirmation?id=COST-1001) and handled by js/script.js.
+
+     BUGS FIXED WHILE COMBINING (see also the notes in css/style.css and
+     js/script.js):
+       1. No <meta charset> in any original page -> emoji / ₱ / › could render
+          as mojibake. Added UTF-8 charset here.
+       2. Navbar "Cart" called openModal('cartModal') but no such modal ever
+          existed -> uncaught TypeError. openModal() is now guarded in JS.
+       3. "Menu.html" links pointed at a file that does not exist -> the link
+          now jumps to this page's "Choose a Shop" section instead.
+       4. Home / About had unclosed <div>s, so <section class="sbb"> and
+          <section class="aap"> were being parsed INSIDE the card flex
+          containers. The containers are now closed where they were meant
+          to close (markup content itself is unchanged).
+       5. Raw "&" in "Checkout & Grab" -> escaped as &amp;.
+
+     WHAT WAS MODERNIZED (as requested, nothing else):
+       - Buttons (.btn, .btn-m, .login-btn, .cart-btn) -> css/style.css
+       - Footer (.endd ...) -> css/style.css
+     ========================================================================== -->
+<html lang="en">
+      <head>
+          <meta charset="UTF-8">
+          <title>QCU C.O.S.T.</title>
+
+          <link rel="stylesheet" href="css/style.css">
+          <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+      </head>
+      <body>
+
+            <!-- ============================ NAVBAR ============================ -->
+            <div class="container">
+            <div class="navbar">
+                    <img src="images/costlogo.jpg.png" class="logo anim" alt="C.O.S.T. logo">
+                <nav class="anim">
+                    <ul>
+                        <!-- data-nav marks which route should be highlighted -->
+                        <li><a href="#home" data-nav="home" class="active">Home</a></li>
+                        <!-- there is no menu page in this folder: jump to the stalls -->
+                        <li><a href="#home" data-scroll="stalls">Menu</a></li>
+                        <li><a href="#about" data-nav="about">About</a></li>
+                        <li><a href="#contact" data-nav="contact">Contact</a></li>
+                        <li><a href="#orders" data-nav="orders">My Orders</a></li>
+                        <li><a href="#" class="login-btn" onclick="openModal('loginModal'); return false;"><i class="fa-solid fa-user"></i><span id="login-status">Log-in</span></a></li>
+                        <li><a href="#" class="cart-btn" onclick="openModal('cartModal'); return false;"><i class="fa-solid fa-shopping-cart"></i>Cart<span id="cart-count">(0)</span></a></li>
+                        </ul>
+                </nav>
+            </div>
+            </div>
+
+
+            <!-- ============================ VIEWS ============================= -->
+            <main>
+
+            <!-- ---------------------------------------------------------------
+                 VIEW: HOME   (source: home.html)
+                 (BUG FIX: .my-s / .sbcards were unclosed, which nested the
+                  "How It Works" section inside the card flex container)
+                 --------------------------------------------------------------- -->
+            <div class="view is-active" id="view-home" data-view="home">
+
+                <div class="content">
+
+                    <h2 class="anim"> QCU's <br> C.O.S.T.</h2>
+                    <hr class= "line anim">
+                    <p class="anim"> <b>Skip the lines, Not the meals.</b> <br>
+                                        Welcome to C.O.S.T. — a smarter way to browse <br>
+                                         menus, place orders, and track your food in real time <br>
+                                          for a faster and more convenient canteen experience.
+                    </p>
+
+                        <a class="anim" href="#about"> <button class="btn">About C.O.S.T.</button></a>
+
+                </div>
+
+                <section class="sb" id="stalls">
+                    <div class="my-s">
+                  <div class="sb-text">
+                      <h2> Choose a Shop
+                      </h2>
+                      <p>Pick a canteen stall and start ordering.</p>
+
+                       <hr class= "lineee anim">
+                  </div>
+
+                    <div class="sbcards">
+                        <div class="sbcard">
+
+                            <img src="images/shop1.jpg" alt="shop1" class="sbcard-img">
+                        <div class="c-footer">
+                            <h3>Shop #1</h3>
+                            <a class="anim" href="#home" data-scroll="stalls"> <button class="btn-m">View Menu</button></a>
+                            </div>
+                   </div>
+
+                   <div class="sbcard" >
+                      <img src="images/shop2.jpg" alt="shop2" class="sbcard-img">
+                       <div class="c-footer">
+                            <h3>Shop #2</h3>
+                            <a class="anim" href="#home" data-scroll="stalls"> <button class="btn-m">View Menu</button></a>
+                            </div>
+                   </div>
+                    </div>
+                    </div>
+                </section>
+
+                <section class="sbb">
+                    <div class="my-h">
+                  <div class="sbb-text">
+                      <h2> How It Works
+                      </h2>
+                      </div>
+
+                        <div class="sbbcards">
+                        <div class="sbbcard">
+
+                            <h3> 🏪 Choose a Shop</h3>
+                           <p>Choose a Shop Browse available stalls <br> and discover what’s on the menu.</p>
+
+                   </div>
+
+                   <div class="sbbcard">
+
+                            <h3>🛒 Add to Cart</h3>
+                            <p>Add to Cart Select your favorite food <br> and add them to your cart.</p>
+
+                   </div>
+
+                   <div class="sbbcard">
+
+                            <h3>✅ Checkout &amp; Grab</h3>
+                            <p>Checkout &amp; Grab Confirm your order, <br> save time, and enjoy your meal.</p>
+
+                   </div>
+                    </div>
+                    </div>
+                </section>
+
+            </div>
+
+
+            <!-- ---------------------------------------------------------------
+                 VIEW: ABOUT   (source: about.html)
+                 (BUG FIX: .my-a / .aacards were unclosed, which nested the
+                  "Why Choose C.O.S.T.?" section inside the card flex container)
+                 --------------------------------------------------------------- -->
+            <div class="view" id="view-about" data-view="about">
+
+                <section class="a-page">
+                    <div class="my-a">
+                    <div class="a-text">
+                        <h2> About Us</h2>
+                        </div>
+
+                    <div class="acard">
+                        <p>Welcome to C.O.S.T. (Canteen Ordering and Service Technology), a web-based platform designed to make ordering food
+                             from the school canteen more convenient and efficient. Our system helps students browse available stalls, explore
+                              menus, and place orders without long waiting times. By combining technology with everyday dining, we aim to provide
+                              a faster and more enjoyable canteen experience for everyone.</p>
+                    </div>
+
+                        <div class="aacards">
+                    <div class="aacard" >
+                        <h3>Our Mission</h3>
+                        <p>Our mission is to provide students and canteen staff with a convenient, reliable, and user-friendly online ordering platform.
+                             We aim to simplify the food ordering process, reduce long waiting times, and improve the overall canteen experience by making
+                              meals more accessible through technology. Through C.O.S.T., we strive to help students save time, enjoy a smoother ordering
+                              experience, and focus more on their academic activities.</p>
+                    </div>
+
+                    <div class="aacard">
+                        <h3>Our Vision</h3>
+                        <p>Our vision is to become a modern and innovative canteen ordering system that enhances the way students access food and beverages
+                             within the school community. We aspire to create a smarter, faster, and more efficient canteen environment where technology supports
+                              convenience, promotes better service, and ensures that every student can enjoy their meals without unnecessary delays.
+                        </p>
+                    </div>
+                    </div>
+                    </div>
+                </section>
+
+                <section class="aap">
+                    <div class="my-aa">
+                  <div class="aap-text">
+                      <h2> Why Choose C.O.S.T.?</h2>
+                      </div>
+
+                        <div class="aapcards">
+                        <div class="aapcard">
+                            <h3> ✅ Easy-to-use <br> interface</h3>
+                          </div>
+                   <div class="aapcard">
+                            <h3>✅ Faster ordering process</h3>
+                   </div>
+
+                   <div class="aapcard">
+                            <h3>✅ Convenient access to canteen menus</h3>
+                   </div>
+
+                    <div class="aapcard">
+                            <h3>✅ Helps reduce <br> waiting time</h3>
+                   </div>
+
+                    <div class="aapcard">
+                            <h3>✅ Improves the overall canteen experience</h3>
+                   </div>
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+
+
+            <!-- ---------------------------------------------------------------
+                 VIEW: CONTACT   (source: contact.html)
+                 --------------------------------------------------------------- -->
+            <div class="view" id="view-contact" data-view="contact">
+
+                <section class="c-page">
+                    <div class="contact-box">
+
+                <div class="contact-info">
+
+                    <h3>Contact Us</h3>
+                    <hr>
+                    <p>📍 C.O.S.T. Canteen <br> QCU, Quezon City, Philippines</p>
+                    <hr>
+                    <p>📞 +63 345 678 6767</p>
+                    <hr>
+                    <p>📧 costcanteen@gmail.com</p>
+                    <hr>
+                    <p>🕒 Mon - Sat | 6:00 AM - 9:00 PM</p>
+
+                </div>
+
+                <div class="contact-form">
+
+                    <h3>Send Us a Message</h3>
+
+                    <form onsubmit="sendInquiry(event)">
+
+                <label>Full Name</label>
+                <input type="text" id="inq-name">
+
+                <label>Email Address</label>
+                <input type="email" id="inq-email">
+
+                <label>Subject</label>
+                <input type="text" id="inq-subject">
+
+                <label>Message</label>
+                <textarea rows="5" id="inq-message"></textarea>
+
+                <button type="submit">
+                    Send Message
+                </button>
+
+            </form>
+
+            <div id="inquiry-result"></div>
+
+                </div>
+
+            </div>
+                    </section>
+
+            </div>
+
+
+            <!-- ---------------------------------------------------------------
+                 VIEW: MY ORDERS   (source: orders.html)
+                 --------------------------------------------------------------- -->
+            <div class="view" id="view-orders" data-view="orders">
+
+                <section class="o-page">
+                    <div class="orders-box">
+                        <h2 class="orders-title">My Orders</h2>
+                        <p class="orders-sub">Track your current orders and view past receipts.</p>
+                        <hr class="lineee">
+
+                        <div class="order-tabs" id="order-tabs"></div>
+
+                        <div id="orders-list"></div>
+                    </div>
+                </section>
+
+            </div>
+
+
+            <!-- ---------------------------------------------------------------
+                 VIEW: ORDER CONFIRMATION / E-RECEIPT   (source: confirmation.html)
+                 --------------------------------------------------------------- -->
+            <div class="view" id="view-confirmation" data-view="confirmation">
+
+                <section class="o-page">
+                    <div class="receipt-box" id="receipt">
+                        <!-- filled by renderReceipt() -->
+                    </div>
+                </section>
+
+            </div>
+
+            </main>
+
+
+            <!-- ============================ FOOTER ============================ -->
+            <footer class="endd">
+
+                    <div class="endd-container">
+
+                    <div class="endd-section">
+                                <h3>C.O.S.T.</h3>
+                                <p>Making canteen ordering faster, easier, and more convenient for every student. Browse stalls, place orders, and skip the lines with ease.</p>
+                        </div>
+
+                        <div class="endd-section">
+                            <h3> Quick Links</h3>
+                                    <a href="#home">Home</a><br>
+                                    <a href="#home" data-scroll="stalls">Menu</a><br>
+                                    <a href="#about">About</a><br>
+                                    <a href="#contact">Contact</a>
+                        </div>
+
+                        <div class="endd-section">
+                            <h3> Connect</h3>
+                            <p>📧 Email: costcanteen@gmail.com</p>
+                            <p>📍 Location: QCU, Quezon City, Philippines</p>
+                            <p>📞 Phone: +63 345 678 6767</p>
+                        </div>
+                        </div>
+
+                        <hr>
+                        <p class="copyright">
+                        © 2026 C.O.S.T.
+                        All rights Reserved.            </p>
+
+                    </footer>
+
+
+            <!-- ========================= LOGIN MODAL ========================== -->
+            <div id="loginModal" class="modal">
+
+                <div class="modal-content login-modal">
+
+                    <span class="close"
+                    onclick="closeModal('loginModal')">
+                        ×
+                    </span>
+
+                    <h2>Welcome Back</h2>
+
+                    <p class="login-subtitle">
+                        Log in to continue your C.O.S.T. experience.
+                    </p>
+
+                    <form>
+
+                        <label>Email Address</label>
+                        <input type="email"
+                        placeholder="Enter your email">
+
+                        <label>Password</label>
+                        <input type="password"
+                        placeholder="Enter your password">
+
+                        <button type="button"
+                        class="login-btn" onclick="loginUser()">
+                            Log In
+                        </button>
+
+                    </form>
+
+                    <p class="signup-link">
+                        Don't have an account?
+
+                        <a href="#" onclick="closeModal('loginModal'); openModal('signupModal'); return false;">Sign Up</a>
+
+                    </p>
+
+                </div>
+
+            </div>
+
+            <!-- ========================= SIGN-UP MODAL ======================== -->
+            <div id="signupModal" class="modal">
+
+                <div class="modal-content login-modal">
+
+                    <span class="close"
+                    onclick="closeModal('signupModal')">
+                        ×
+                    </span>
+
+                    <h2>Create Account</h2>
+
+                    <p class="login-subtitle">
+                        Join C.O.S.T. today and start ordering with ease.
+                    </p>
+
+                    <form>
+
+                        <label>Full Name</label>
+                        <input type="text"
+                        id="signup-name"
+                        placeholder="Enter your full name">
+
+                        <label>Email Address</label>
+                        <input type="email"
+                        placeholder="Enter your email">
+
+                        <label>Password</label>
+                        <input type="password"
+                        placeholder="Create a password">
+
+                        <label>Confirm Password</label>
+                        <input type="password"
+                        placeholder="Confirm password">
+
+                        <div id="signup-message"></div>
+                        <button type="button"
+                        class="login-btn" onclick="signupUser()">
+                            Sign Up
+                        </button>
+
+                    </form>
+
+                    <p class="signup-link">
+                        Already have an account?
+
+                    <a href="#" onclick="closeModal('signupModal'); openModal('loginModal'); return false;">Log In</a>
+                    </p>
+
+                </div>
+
+            </div>
+
+
+        <script src="js/script.js"></script>
+      </body>
+
+</html>

@@ -1,0 +1,366 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#930400" />
+  <title>Kainah Diner | QCU Canteen Shop #2</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <!-- PLATFORM BAR: QCU C.O.S.T. brand (platform logo) -->
+  <div class="platform-bar">
+    <div class="wrap platform-bar-inner">
+      <a class="brand" href="#overview" aria-label="QCU C.O.S.T. home">
+        <span class="brand-qcu">QCU</span>
+        <span class="brand-divider" aria-hidden="true"></span>
+        <span class="brand-cost">C.O.S.T.</span>
+      </a>
+      <span class="platform-tag">Order &amp; Pick up</span>
+    </div>
+  </div>
+
+  <!-- SHOP HEADER -->
+  <header class="shop-header">
+    <div class="wrap shop-header-inner">
+      <a class="shop-name" href="#overview">Kainah Diner</a>
+      <p class="shop-where">QCU Canteen<strong>Shop #2</strong></p>
+    </div>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs" aria-label="Order steps">
+    <div class="wrap tabs-inner">
+      <a href="#overview" data-tab="overview">Overview</a>
+      <a href="#menu" data-tab="menu">Menu</a>
+      <a href="#cart" data-tab="cart">Cart <span class="tab-count">(<span data-cart-count>0</span>)</span></a>
+      <a href="#checkout" data-tab="checkout">Checkout</a>
+    </div>
+  </nav>
+
+  <main id="main" tabindex="-1">
+
+    <!-- ================= OVERVIEW ================= -->
+    <section class="view" id="view-overview" data-view="overview" aria-labelledby="overview-title">
+      <div class="wrap overview-grid">
+        <div class="overview-copy">
+          <div class="overview-top">
+            <p class="eyebrow">Your campus lunch stop</p>
+            <span class="open-pill"><span class="dot" aria-hidden="true"></span><span id="open-text">Open now</span></span>
+          </div>
+          <h1 id="overview-title" class="display">Good food. Between classes.</h1>
+          <p class="lead">Kainah Diner Shop #2 inside the QCU Canteen. Pagkain shop serving Filipino comfort food and drinks. Order ahead, then show your order number at the counter when you pick up.</p>
+          <p class="rating"><span class="star" aria-hidden="true">★</span> <strong>4.8</strong> <span>120 reviews</span></p>
+        </div>
+        <figure class="overview-photo">
+          <img src="img/chicken.jpg" alt="Fried chicken meal with rice and gravy" />
+        </figure>
+
+        <div class="facts">
+          <div class="fact-row">
+            <div><p class="label">Canteen hours</p><p class="fact">7:00 AM–4:30 PM</p></div>
+            <div><p class="label">Average prep</p><p class="fact">10 minutes</p></div>
+          </div>
+          <div class="fact-row counter-row">
+            <div><p class="label">Find your counter</p><p class="fact fact-light">Main Canteen – Stall 2</p></div>
+            <span class="big-num" aria-hidden="true">02</span>
+          </div>
+        </div>
+
+        <div class="cta">
+          <h2 class="h2">Less waiting. More eating.</h2>
+          <p class="muted">Choose your meal → Place your order → Pay at the counter. Keep your order number handy for pickup.</p>
+          <a class="btn btn-primary btn-wide" href="#menu"><span>Explore the menu</span><span aria-hidden="true">→</span></a>
+          <a class="cart-link" href="#cart" id="overview-cart-link" hidden>Your cart: <span data-cart-items-text></span> · <span data-cart-total></span> →</a>
+        </div>
+      </div>
+
+      <div class="wrap about-grid">
+        <figure class="canteen-photo">
+          <img src="img/canteen2.jpg" alt="Students seated in the QCU canteen" loading="lazy" />
+        </figure>
+
+        <section class="reviews" id="reviews" aria-labelledby="reviews-heading">
+          <p class="eyebrow">Customer feedback</p>
+          <h2 class="h2" id="reviews-heading">Ratings &amp; reviews</h2>
+          <details class="review-details">
+            <summary>
+              <span><strong class="avg">4.8<small>/5</small></strong> <span class="stars" aria-label="4.8 out of 5 stars">★★★★★</span></span>
+              <span class="read">Read reviews <span aria-hidden="true">⌄</span></span>
+            </summary>
+            <article class="review"><p class="review-top"><strong>Alex M.</strong><span class="stars" aria-label="5 out of 5">★★★★★</span></p><p>“The Pork Sisig with Egg was flavorful, and the serving was satisfying.”</p></article>
+            <article class="review"><p class="review-top"><strong>Jamie R.</strong><span class="stars" aria-label="5 out of 5">★★★★★</span></p><p>“Ordering ahead made pickup more convenient. The process was easy to follow.”</p></article>
+            <article class="review"><p class="review-top"><strong>Morgan T.</strong><span class="stars" aria-label="4 out of 5">★★★★☆</span></p><p>“The iced tea was refreshing and paired well with the meal.”</p></article>
+          </details>
+          <p class="note">Sample ratings and reviews — replace with verified customer feedback before launch.</p>
+        </section>
+
+        <section class="contact" id="contact" aria-labelledby="contact-heading">
+          <p class="eyebrow">Get in touch</p>
+          <h2 class="h2" id="contact-heading">Contact us</h2>
+          <ul class="contact-list">
+            <li><span class="label">Phone</span><a href="tel:+639000000000">+63 900 000 0000</a></li>
+            <li><span class="label">Email</span><a href="mailto:kainahdiner@example.com">kainahdiner@example.com</a></li>
+            <li><span class="label">Facebook</span><span>Message us on Facebook</span></li>
+            <li><span class="label">Counter</span><span>Main Canteen – Stall 2</span></li>
+          </ul>
+        </section>
+      </div>
+
+      <div class="wrap">
+        <section class="more-shops" aria-labelledby="more-heading">
+          <h2 class="h2" id="more-heading">More canteen shops</h2>
+          <div class="shop-options">
+            <article><span class="label">Shop #1</span><h3>Brew &amp; Bite</h3><span class="soon">Coming soon</span></article>
+            <article><span class="label">Shop #3</span><h3>QCU Juice Bar</h3><span class="soon">Coming soon</span></article>
+          </div>
+        </section>
+        <p class="preview-note">Design preview: sample menu &amp; pricing pending shop confirmation. Food images are illustrative.</p>
+      </div>
+    </section>
+
+    <!-- ================= MENU ================= -->
+    <section class="view" id="view-menu" data-view="menu" aria-labelledby="menu-title" hidden>
+      <div class="wrap page-head">
+        <p class="eyebrow">01 / Choose your food</p>
+        <h1 class="display" id="menu-title">The menu</h1>
+        <p class="lead">Made for your lunch break. Counter pickup at Stall 2 · Average prep 10 minutes.</p>
+        <nav class="jump" aria-label="Menu categories">
+          <a href="#rice-meals" data-jump="rice-meals" class="is-active">Rice meals ↓</a>
+          <a href="#drinks" data-jump="drinks">Drinks ↓</a>
+        </nav>
+      </div>
+
+      <div class="wrap menu-grid">
+        <div class="menu-col">
+          <section class="menu-section" id="rice-meals" aria-labelledby="rice-heading">
+            <div class="section-head"><h2 class="h2" id="rice-heading">Rice meals</h2><span class="label">2 choices</span></div>
+
+            <article class="item" data-product-card="pork-sisig">
+              <img class="item-img" src="img/sisig.jpg" alt="Pork sisig served with a sunny-side-up egg" loading="lazy" />
+              <div class="item-body">
+                <h3>Pork Sisig with Egg</h3>
+                <p class="desc">Crispy pork, sunny-side-up egg, rice.</p>
+                <ul class="tags"><li class="tag tag-best">★ Bestseller</li><li class="tag tag-spicy">Spicy</li></ul>
+                <p class="price">₱85</p>
+              </div>
+              <div class="item-foot">
+                <span class="meta">With steamed rice · 1 serving</span>
+                <div class="control" data-control data-id="pork-sisig" data-name="Pork Sisig with Egg" data-price="85" data-img="img/sisig.jpg"></div>
+              </div>
+            </article>
+
+            <article class="item" data-product-card="fried-chicken">
+              <img class="item-img" src="img/chicken.jpg" alt="Crispy fried chicken" loading="lazy" />
+              <div class="item-body">
+                <h3>Fried Chicken Meal</h3>
+                <p class="desc">1pc fried chicken, gravy, rice.</p>
+                <ul class="tags"><li class="tag tag-best">★ Bestseller</li></ul>
+                <p class="price">₱75</p>
+              </div>
+              <div class="item-foot">
+                <span class="meta">With steamed rice · 1 serving</span>
+                <div class="control" data-control data-id="fried-chicken" data-name="Fried Chicken Meal" data-price="75" data-img="img/chicken.jpg"></div>
+              </div>
+            </article>
+          </section>
+        </div>
+
+        <div class="side-col">
+          <section class="menu-section drinks" id="drinks" aria-labelledby="drinks-heading">
+            <div class="section-head"><h2 class="h2" id="drinks-heading">Drinks</h2><span class="label">2 choices</span></div>
+
+            <article class="drink" data-product-card="iced-tea">
+              <img class="drink-img" src="img/icetea.jpg" alt="Glass of iced tea" loading="lazy" />
+              <div class="drink-body">
+                <h3>Iced Tea (Large)</h3>
+                <p class="meta mono">Vegan · ₱25</p>
+              </div>
+              <div class="control" data-control data-id="iced-tea" data-name="Iced Tea (Large)" data-price="25" data-img="img/icetea.jpg"></div>
+            </article>
+
+            <article class="drink is-sold-out" data-product-card="mango-graham-shake">
+              <img class="drink-img" src="img/mangoshake.jpg" alt="Mango graham shake topped with cream" loading="lazy" />
+              <div class="drink-body">
+                <h3>Mango Graham Shake</h3>
+                <p class="meta mono">Vegetarian · ₱45</p>
+              </div>
+              <div class="control"><button class="btn btn-ghost" type="button" disabled>Sold out</button></div>
+            </article>
+          </section>
+
+          <aside class="summary-card" aria-label="Order summary">
+            <p class="summary-head"><span class="mono">ORDER SUMMARY</span><span class="mono" data-cart-items-text>0 items</span></p>
+            <ul class="summary-lines" data-summary-lines></ul>
+            <dl class="totals">
+              <div><dt>Subtotal</dt><dd data-cart-total>₱0</dd></div>
+              <div><dt>Counter pickup</dt><dd class="mono">Free</dd></div>
+              <div class="grand"><dt>Total due at pickup</dt><dd data-cart-total>₱0</dd></div>
+            </dl>
+            <p class="mono tiny">No delivery or service fee.</p>
+          </aside>
+          <a class="btn btn-primary btn-wide view-cart-btn" href="#cart"><span>View cart · <span data-cart-items-text>0 items</span></span><span><span data-cart-total>₱0</span> →</span></a>
+          <p class="tiny muted center">Counter pickup only · Pay when you collect</p>
+        </div>
+      </div>
+      <div class="wrap"><p class="allergy">Food allergy? Ask the stall team about ingredients before ordering.</p></div>
+    </section>
+
+    <!-- ================= CART ================= -->
+    <section class="view" id="view-cart" data-view="cart" aria-labelledby="cart-title" hidden>
+      <div class="wrap page-head">
+        <p class="eyebrow">02 / Check your order</p>
+        <div class="head-row"><h1 class="display" id="cart-title">Your cart</h1><span class="label" data-cart-items-text>0 items</span></div>
+        <p class="muted">Kainah Diner · QCU Canteen / Shop #2</p>
+      </div>
+      <div class="wrap cart-grid">
+        <div class="cart-main">
+          <ul class="cart-list" id="cart-list" aria-live="polite"></ul>
+          <div class="cart-empty" id="cart-empty" hidden>
+            <p class="h2">Your cart is empty.</p>
+            <p class="muted">Pick something tasty from the menu to get started.</p>
+            <a class="btn btn-primary" href="#menu">Browse the menu</a>
+          </div>
+          <p class="back-link-wrap"><a class="back-link" href="#menu">← Add more from the menu</a></p>
+          <section class="pickup-info">
+            <p class="eyebrow">Counter pickup</p>
+            <h2 class="h2">Main Canteen – Stall 2</h2>
+            <p class="muted">Average prep: 10 minutes. We'll give you an order number after you place your order. Show it at the counter to collect.</p>
+          </section>
+        </div>
+        <div class="cart-side">
+          <aside class="summary-card">
+            <p class="summary-head"><span class="mono">ORDER SUMMARY</span><span class="mono" data-cart-items-text>0 items</span></p>
+            <ul class="summary-lines" data-summary-lines></ul>
+            <dl class="totals">
+              <div><dt>Subtotal</dt><dd data-cart-total>₱0</dd></div>
+              <div><dt>Counter pickup</dt><dd class="mono">Free</dd></div>
+              <div class="grand"><dt>Total due at pickup</dt><dd data-cart-total>₱0</dd></div>
+            </dl>
+            <p class="mono tiny">No delivery or service fee.</p>
+          </aside>
+          <a class="btn btn-primary btn-wide" id="to-checkout" href="#checkout"><span>Continue to checkout</span><span><span data-cart-total>₱0</span> →</span></a>
+          <p class="tiny muted center">Nothing to pay online. Pay at the counter.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CHECKOUT ================= -->
+    <section class="view" id="view-checkout" data-view="checkout" aria-labelledby="checkout-title" hidden>
+      <div class="wrap page-head">
+        <p class="eyebrow">03 / Ready for pickup</p>
+        <h1 class="display" id="checkout-title">Checkout</h1>
+        <p class="lead">A few details, then we'll get cooking. No account needed.</p>
+      </div>
+      <form id="checkout-form" class="wrap checkout-grid" novalidate>
+        <div class="checkout-main">
+          <h2 class="h2">Who's picking up?</h2>
+          <div class="field">
+            <label for="pickup-name">Pickup name <span aria-hidden="true">*</span></label>
+            <input id="pickup-name" name="name" type="text" autocomplete="name" required placeholder="e.g. Alex Reyes" aria-describedby="err-name" />
+            <p class="err" id="err-name" role="alert" hidden>Please enter a name for the order.</p>
+          </div>
+          <div class="field">
+            <label for="pickup-phone">Mobile number <span aria-hidden="true">*</span></label>
+            <input id="pickup-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" required placeholder="0917 555 0142" aria-describedby="help-phone err-phone" />
+            <p class="help" id="help-phone">Only used if the stall needs to contact you about this order.</p>
+            <p class="err" id="err-phone" role="alert" hidden>Enter a valid PH mobile number, e.g. 0917 555 0142.</p>
+          </div>
+
+          <hr />
+          <div class="section-head"><h2 class="h2">Counter pickup</h2><span class="label accent">Free</span></div>
+          <p class="strong">Main Canteen – Stall 2</p>
+          <fieldset class="choices">
+            <legend class="sr-only">Pickup time</legend>
+            <label class="choice is-selected"><input type="radio" name="when" value="asap" checked /><span><strong>As soon as possible</strong><small>Average prep 10 minutes</small></span></label>
+            <label class="choice"><input type="radio" name="when" value="later" /><span><strong>Pick a time</strong><small>Choose a time during shop hours</small></span></label>
+          </fieldset>
+          <div class="field" id="time-field" hidden>
+            <label for="pickup-time">Pickup time <span aria-hidden="true">*</span></label>
+            <input id="pickup-time" name="time" type="time" min="07:00" max="16:30" aria-describedby="err-time" />
+            <p class="err" id="err-time" role="alert" hidden>Choose a time between 7:00 AM and 4:30 PM.</p>
+          </div>
+          <p class="help">Pickup during shop hours: 7:00 AM–4:30 PM</p>
+          <div class="field">
+            <label for="notes">Note to the stall (optional)</label>
+            <input id="notes" name="notes" type="text" maxlength="200" placeholder="e.g. No onions, extra sauce" />
+          </div>
+
+          <hr />
+          <h2 class="h2">Pay at the counter</h2>
+          <div class="choice is-selected pay-choice"><span class="radio-dot" aria-hidden="true"></span><span><strong>Cash on pickup</strong><small>Please prepare <span data-cart-total>₱0</span> at the counter.</small></span></div>
+          <p class="help">No online payment required.</p>
+        </div>
+
+        <div class="checkout-side">
+          <div class="section-head"><h2 class="h2">One last look</h2><a class="edit-link" href="#cart">Edit cart</a></div>
+          <aside class="summary-card">
+            <p class="summary-head"><span class="mono">ORDER SUMMARY</span><span class="mono" data-cart-items-text>0 items</span></p>
+            <ul class="summary-lines" data-summary-lines></ul>
+            <dl class="totals">
+              <div><dt>Subtotal</dt><dd data-cart-total>₱0</dd></div>
+              <div><dt>Counter pickup</dt><dd class="mono">Free</dd></div>
+              <div class="grand"><dt>Total due at pickup</dt><dd data-cart-total>₱0</dd></div>
+            </dl>
+            <p class="mono tiny">No delivery or service fee.</p>
+          </aside>
+          <p class="after">After placing your order, keep your order number and show it at Stall 2 when you pick up.</p>
+          <p class="err" id="err-cart" role="alert" hidden>Your cart is empty. Add something from the menu first.</p>
+          <button class="btn btn-primary btn-wide" type="submit" id="place-order"><span>Place pickup order</span><span><span data-cart-total>₱0</span> →</span></button>
+          <p class="tiny muted center">By placing this order, you agree to collect and pay at the counter during shop hours.</p>
+        </div>
+      </form>
+    </section>
+
+    <!-- ================= ORDER STATUS ================= -->
+    <section class="view" id="view-status" data-view="status" aria-labelledby="status-title" hidden>
+      <div class="wrap status-wrap">
+        <div class="status-card">
+          <p class="eyebrow">QCU Canteen / Pickup tracker</p>
+          <h1 class="display small" id="status-title" tabindex="-1">Your order is being prepared</h1>
+          <p class="lead">Order <strong id="order-number" class="order-num">#1042</strong> · Kainah Diner</p>
+
+          <ul class="status-lines" id="status-lines"></ul>
+          <p class="status-total"><span>Total due at pickup</span><strong id="status-total">₱0</strong></p>
+
+          <ol class="tracker" id="tracker" aria-label="Order progress">
+            <li class="is-complete" data-step="0"><span class="marker" aria-hidden="true"></span><span>Pending</span></li>
+            <li class="is-current" data-step="1" aria-current="step"><span class="marker" aria-hidden="true"></span><span>Preparing</span></li>
+            <li data-step="2"><span class="marker" aria-hidden="true"></span><span>Ready for pickup</span></li>
+          </ol>
+          <p class="status-msg" id="status-msg" aria-live="polite">The shop is preparing your order.</p>
+          <p class="muted">Pickup: <strong id="status-pickup">As soon as possible</strong> · Name: <strong id="status-name"></strong></p>
+          <p class="muted" id="status-notes-row" hidden>Note: <strong id="status-notes"></strong></p>
+
+          <details class="proto">
+            <summary>Prototype controls</summary>
+            <p class="muted">For demonstration only. This control does not contact the shop.</p>
+            <button class="btn btn-ghost" type="button" id="sim-ready">Simulate order ready</button>
+          </details>
+          <button class="btn btn-primary" type="button" id="new-order">Back to the menu</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- MOBILE STICKY CART BAR -->
+  <a class="sticky-cart" id="sticky-cart" href="#cart" hidden>
+    <span>View cart · <span data-cart-items-text>0 items</span></span>
+    <strong data-cart-total>₱0</strong>
+  </a>
+
+  <footer class="site-footer">
+    <div class="wrap footer-inner">
+      <span class="mono">QCU / C.O.S.T.</span>
+      <span>Kainah Diner · Main Canteen – Stall 2</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,143 @@
+<?php
+require_once '../includes/dbh.php';
+/** @var mysqli $conn */
+
+// Siguraduhing seller ang naka-login
+if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'seller') {
+    header("Location: " . BASE_URL . "index.php");
+    exit;
+}
+
+$shop_id = (int)$_SESSION['shop_id'];
+$action = $_POST['action'] ?? '';
+
+// ==========================================
+// 1. OPEN / CLOSE SHOP TOGGLE
+// ==========================================
+if ($action === 'toggle_shop') {
+    $stmt = mysqli_prepare($conn, "UPDATE shops SET is_open = NOT is_open WHERE id = ?");
+    mysqli_stmt_bind_param($stmt, "i", $shop_id);
+    mysqli_stmt_execute($stmt);
+    $_SESSION['success'] = "Na-update na yung Open/Closed status ng stall.";
+    header("Location: " . BASE_URL . "seller/orders.php");
+    exit;
+}
+
+// ==========================================
+// 2. UPDATE ORDER STATUS
+// ==========================================
+if ($action === 'update_order_status') {
+    $order_id = (int)($_POST['order_id'] ?? 0);
+    $new_status = $_POST['new_status'] ?? '';
+    $allowed = ['Pending', 'Preparing', 'Ready', 'Completed', 'Cancelled'];
+
+    if (in_array($new_status, $allowed)) {
+        $stmt = mysqli_prepare($conn, "UPDATE orders SET order_status = ? WHERE id = ? AND shop_id = ?");
+        mysqli_stmt_bind_param($stmt, "sii", $new_status, $order_id, $shop_id);
+        mysqli_stmt_execute($stmt);
+
+        // Kung kinancel ng seller, ibalik ang stock
+        if ($new_status === 'Cancelled') {
+            $itemsRes = mysqli_query($conn, "SELECT item_id, quantity FROM order_items WHERE order_id = " . $order_id);
+            $restock = mysqli_prepare($conn, "UPDATE shop_items SET stock = stock + ? WHERE id = ? AND shop_id = ?");
+            while ($row = mysqli_fetch_assoc($itemsRes)) {
+                if ($row['item_id']) {
+                    mysqli_stmt_bind_param($restock, "iii", $row['quantity'], $row['item_id'], $shop_id);
+                    mysqli_stmt_execute($restock);
+                }
+            }
+        }
+        $_SESSION['success'] = "Order status updated to " . $new_status . ".";
+    }
+    header("Location: " . BASE_URL . "seller/orders.php");
+    exit;
+}
+
+// ==========================================
+// 3. VERIFY / MARK PAYMENT AS PAID
+// ==========================================
+if ($action === 'verify_payment') {
+    $order_id = (int)($_POST['order_id'] ?? 0);
+    $stmt = mysqli_prepare($conn, "UPDATE orders SET payment_status = 'Paid' WHERE id = ? AND shop_id = ?");
+    mysqli_stmt_bind_param($stmt, "ii", $order_id, $shop_id);
+    mysqli_stmt_execute($stmt);
+    $_SESSION['success'] = "Payment marked as Paid!";
+    header("Location: " . BASE_URL . "seller/orders.php");
+    exit;
+}
+
+// ==========================================
+// 4. ADD MENU ITEM
+// ==========================================
+if ($action === 'add_item') {
+    $name = trim($_POST['item_name'] ?? '');
+    $category = trim($_POST['category'] ?? '');
+    $desc = trim($_POST['description'] ?? '');
+    $price = (float)($_POST['price'] ?? 0);
+    $stock = (int)($_POST['stock'] ?? 0);
+
+    $stmt = mysqli_prepare($conn, "INSERT INTO shop_items (shop_id, item_name, category, description, price, stock, is_available) VALUES (?, ?, ?, ?, ?, ?, 1)");
+    mysqli_stmt_bind_param($stmt, "isssdi", $shop_id, $name, $category, $desc, $price, $stock);
+    mysqli_stmt_execute($stmt);
+    $_SESSION['success'] = "Nadagdag na sa menu ang " . $name . ".";
+    header("Location: " . BASE_URL . "seller/manage.php");
+    exit;
+}
+
+// ==========================================
+// 5. EDIT MENU ITEM
+// ==========================================
+if ($action === 'edit_item') {
+    $item_id = (int)($_POST['item_id'] ?? 0);
+    $name = trim($_POST['item_name'] ?? '');
+    $category = trim($_POST['category'] ?? '');
+    $desc = trim($_POST['description'] ?? '');
+    $price = (float)($_POST['price'] ?? 0);
+
+    $stmt = mysqli_prepare($conn, "UPDATE shop_items SET item_name = ?, category = ?, description = ?, price = ? WHERE id = ? AND shop_id = ?");
+    mysqli_stmt_bind_param($stmt, "sssdii", $name, $category, $desc, $price, $item_id, $shop_id);
+    mysqli_stmt_execute($stmt);
+    $_SESSION['success'] = "Na-update na yung dish details.";
+    header("Location: " . BASE_URL . "seller/manage.php");
+    exit;
+}
+
+// ==========================================
+// 6. TOGGLE AVAILABLE TODAY
+// ==========================================
+if ($action === 'toggle_available') {
+    $item_id = (int)($_POST['item_id'] ?? 0);
+    $stmt = mysqli_prepare($conn, "UPDATE shop_items SET is_available = NOT is_available WHERE id = ? AND shop_id = ?");
+    mysqli_stmt_bind_param($stmt, "ii", $item_id, $shop_id);
+    mysqli_stmt_execute($stmt);
+    $_SESSION['success'] = "Na-update ang availability.";
+    header("Location: " . BASE_URL . "seller/manage.php");
+    exit;
+}
+
+// ==========================================
+// 7. DELETE MENU ITEM
+// ==========================================
+if ($action === 'delete_item') {
+    $item_id = (int)($_POST['item_id'] ?? 0);
+    $stmt = mysqli_prepare($conn, "DELETE FROM shop_items WHERE id = ? AND shop_id = ?");
+    mysqli_stmt_bind_param($stmt, "ii", $item_id, $shop_id);
+    mysqli_stmt_execute($stmt);
+    $_SESSION['success'] = "Natanggal na yung item sa menu.";
+    header("Location: " . BASE_URL . "seller/manage.php");
+    exit;
+}
+
+// ==========================================
+// 8. UPDATE STOCK COUNT
+// ==========================================
+if ($action === 'update_stock') {
+    $item_id = (int)($_POST['item_id'] ?? 0);
+    $stock = max(0, (int)($_POST['stock'] ?? 0));
+    $stmt = mysqli_prepare($conn, "UPDATE shop_items SET stock = ? WHERE id = ? AND shop_id = ?");
+    mysqli_stmt_bind_param($stmt, "iii", $stock, $item_id, $shop_id);
+    mysqli_stmt_execute($stmt);
+    $_SESSION['success'] = "Stock updated!";
+    header("Location: " . BASE_URL . "seller/manage.php");
+    exit;
+}
