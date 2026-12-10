@@ -66,11 +66,13 @@ if (!function_exists('statusBadge')) {
     <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
     <!-- icon set for the unified navbar (user + cart glyphs) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <link rel="stylesheet" href="<?= BASE_URL ?>css/theme.css">
+    <!-- cache-bust stylesheets by file mtime so mobile/host browsers load updates -->
+    <link rel="stylesheet" href="<?= BASE_URL ?>css/theme.css?v=<?= @filemtime(__DIR__ . '/../css/theme.css') ?: 1 ?>">
     <?php /* page-specific stylesheet, set as $extra_css before including this file */ ?>
     <?php if (!empty($extra_css)): ?>
         <?php foreach ((array) $extra_css as $__css): ?>
-            <link rel="stylesheet" href="<?= BASE_URL . ltrim($__css, '/') ?>">
+            <?php $__css_rel = ltrim($__css, '/'); ?>
+            <link rel="stylesheet" href="<?= BASE_URL . $__css_rel ?>?v=<?= @filemtime(__DIR__ . '/../' . $__css_rel) ?: 1 ?>">
         <?php endforeach; ?>
     <?php endif; ?>
 </head>
