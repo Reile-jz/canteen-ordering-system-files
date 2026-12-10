@@ -55,60 +55,91 @@ body{
 
 .navbar {
    width: 90%;
-   height: 50px;
-   margin: auto;
+   max-width: 1120px;
+   /* BUG FIX: the bar had a fixed height of 50px while its logo (250px),
+      its two-row menu and its Log-in/Cart buttons were all taller than that,
+      so everything spilled out of the rounded bar and overlapped the page.
+      The height now follows the content instead of clipping it. */
+   height: auto;
+   min-height: 68px;
+   margin: 20px auto 24px;      /* was margin-bottom:-30px, which pulled the hero under the bar */
+   padding: 6px 18px;
    display: flex;
    align-items: center;
-   position: center;
-   top: 0;
-   left: 0;
+   /* BUG FIX: "position: center" is not a valid value (played no role before) */
+   position: relative;
    z-index: 1000;
     background: rgba(255, 255, 255, 0.60);
    backdrop-filter: blur(15px);
-   -webkit-backdrop-filter: blur(10px);
+   -webkit-backdrop-filter: blur(15px);
    border: 3px solid #fff7e6;
    border-radius: 50px;
-   margin-top: 20px;
-   margin-bottom: -30px;
+   box-shadow: 0 6px 20px rgba(147, 4, 0, 0.08);
 }
+/* BUG FIX: the logo was forced to 320x250, which distorted it and made it
+   3-5x taller than the navbar. Same visual size as the shop2 navbar now. */
 .logo{
-   height: 250px;
-   width: 320px;
+   /* square 500x500 source: height drives both axes, so it stays undistorted */
+   height: 60px;
+   width: auto;
+   max-width: 160px;
+   object-fit: contain;
+   flex: none;
    cursor: pointer;
-   margin-left: 5px;
-    margin-top: 15px;
-    margin-bottom: 10px;
-
 }
 
 nav{
    flex: 1;
    text-align: right;
+   min-width: 0;
+}
+/* one single row, aligned right — the old <li> padding pushed the last items
+   onto a second row that hung outside the rounded bar */
+nav ul{
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;          /* graceful on narrow screens instead of overflowing */
+    gap: 2px;
 }
 nav ul li{
     display: inline-block;
     list-style: none;
-    padding: 12px 30px;
+    padding: 0;
     position: relative;
-
-
 }
-nav ul li a{
+/* regular links only: :not() keeps these rules from overriding the styled
+   Log-in / Cart buttons, which use the same anchor selector */
+nav ul li a:not(.login-btn):not(.cart-btn){
+    display: inline-block;
+    padding: .5rem .8rem;
+    border-radius: 999px;
+    border-bottom: 2px solid transparent;
     text-decoration: none;
     color: #69a0e8;
-    font-size: 20px;
-    font-family: 'poppins', sans-serif;
+    font-size: .95rem;
+    font-weight: 500;
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    white-space: nowrap;
+    transition: color .25s ease, background-color .25s ease, border-color .25s ease;
 }
-nav ul li a:hover {
+/* same hover cue as the shop2 navbar: red text + soft red pill */
+nav ul li a:not(.login-btn):not(.cart-btn):hover {
    color: #930400;
-   font-size:x-large;
-   font-weight: bold;
+   font-weight: 700;
+   background: rgba(147, 4, 0, 0.08);
+   /* BUG FIX: the old rule grew the link to x-large on hover, which reflowed
+      the whole bar and pushed items outside it */
 }
-.active{
+/* current page: red text + underline, scoped to the navbar */
+.navbar nav a.active{
     color: #930400;
-    font-weight: bold;
+    font-weight: 700;
     border-bottom: 2px solid #930400;
-    padding-bottom: 5px;
+    padding-bottom: .4rem;
 }
 
 
@@ -135,7 +166,7 @@ nav ul li a:hover {
     overflow: hidden;
 
     display: flex;
-    align-items: right;
+    align-items: center;
     gap: 2px;
 
     /* modern gradient built from the original deep red */
@@ -145,7 +176,7 @@ nav ul li a:hover {
     padding: 10px 18px;
     border-radius: 25px;
     text-decoration: none;
-    font-family: 'poppins', sans-serif;
+    font-family: 'Inter', 'poppins', sans-serif;
     margin-left: 100px;
     margin-right: -50px;
     /* soft depth + inner highlight */
@@ -207,7 +238,7 @@ nav ul li a:hover {
 
     padding: 5px 15px;
     border-radius: 25px;
-    font-family: 'poppins', sans-serif;
+    font-family: 'Inter', 'poppins', sans-serif;
     border: 2px solid #930400;
     transition: transform 0.25s cubic-bezier(.2,.8,.3,1),
                 box-shadow 0.25s ease,
@@ -233,6 +264,25 @@ nav ul li a:hover {
     transform: translateY(0) scale(0.97);
     box-shadow: none;
     transition-duration: 0.08s;
+}
+
+/* --------------------------------------------------------------------------
+   NAVBAR PLACEMENT OF THE TWO BUTTONS  (BUG FIX)
+   The base .login-btn carries margin-left:100px / margin-right:-50px from the
+   old layout. Inside the navbar those margins pushed it and the Cart button
+   outside the rounded bar. Only the navbar copies are re-aligned here, so the
+   Log-in button inside the modal keeps its original spacing.
+   -------------------------------------------------------------------------- */
+.navbar .login-btn{
+    margin: 0 0 0 8px;
+    white-space: nowrap;
+}
+.navbar .cart-btn{
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0 0 0 4px;
+    white-space: nowrap;
 }
 
 
@@ -373,18 +423,19 @@ width: 100%;
 
 
 .sb h2{
-    font-family: 'playfair Display', serif;
-    font-weight: 20px;
+    /* MATCHED to the shop2 front end hero heading ("Good food. Between
+       classes." / .display): Bree Serif, regular weight, a fluid clamp size
+       and a normal line-height. The old rule used Playfair at 5rem with
+       line-height .5, which collapsed the two lines onto each other.
+       The sky-blue colour is kept so the section still reads as "home". */
+    font-family: 'Bree Serif', Georgia, 'playfair Display', serif;
+    font-weight: 400;
     color:#69a0e8;
-    font-size: 5rem;
-    margin-top: 50px;
-    text-shadow: rgb(226, 186, 186);
-    position: center;
-    top: -55px;
-    margin-bottom: 30px;
-    line-height: .5;
-    -webkit-text-stroke: 1px #f8f5f0b6;
-    align-items: center;
+    font-size: clamp(2.4rem, 8vw, 4.2rem);
+    line-height: 1.04;
+    letter-spacing: -.01em;
+    margin: .2em 0 .35em;
+    text-align: center;
 }
 
 .sb p{
@@ -550,7 +601,10 @@ width: 100%;
    min-height: 100vh;
    padding: 50px;
    text-align: center;
-   margin-bottom: -260px;
+   /* BUG FIX: margin-bottom:-260px was a leftover from the separate-page
+      layout; in the single page it dragged the footer 260px up over the
+      "How It Works" cards (it covered more than half of one card). */
+   margin-bottom: 0;
 
 }
 
@@ -634,13 +688,15 @@ width: 100%;
    display: flex;
     justify-content: center;
     align-items:  center;
-    margin-top: 0;
     background-color: #93050062;
     min-height: 100vh;
     gap: 50px;
     padding-top: 150px;
-    margin-top: -90px;
-    margin-bottom: -250px;
+    /* BUG FIX: margin-top:-90px slid the About view up under the navbar and
+      margin-bottom:-250px pulled the footer over the last section. Both were
+      offsets for the old standalone About page. */
+    margin-top: 0;
+    margin-bottom: 0;
     text-align: center;
 
 }
@@ -745,8 +801,10 @@ width: 100%;
    min-height: 100vh;
    padding: 50px;
    text-align: center;
-   margin-bottom: -100px;
-   margin-top: 250px;
+   /* BUG FIX: -100px bottom margin pulled the footer over this section.
+      The 250px top margin only existed to cancel that overlap, so it goes too. */
+   margin-bottom: 0;
+   margin-top: 0;
    border: 3px solid #F8F5F0
 
 }
@@ -829,7 +887,8 @@ width: 100%;
     min-height: 100vh;
     gap: 50px;
     padding-top: 150px;
-    margin-top: -150px;
+    /* BUG FIX: -150px pulled the Contact view up underneath the navbar so the
+       top of the card was cut off. It was an offset for the standalone page. */
     margin-bottom: 0;
 
 
@@ -1193,7 +1252,9 @@ width: 100%;
    background-color: #f8f5f0a2;
    min-height: 100vh;
    padding-top: 150px;
-   margin-top: -150px;
+   /* BUG FIX: -150px pulled My Orders / Confirmation up under the navbar
+      (their first 74px were off-screen). Leftover standalone-page offset. */
+   margin-top: 0;
    padding-bottom: 40px;
    box-sizing: border-box;
 }

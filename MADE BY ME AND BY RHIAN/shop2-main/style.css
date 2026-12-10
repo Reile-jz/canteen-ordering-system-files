@@ -73,7 +73,10 @@ h3{font-family:var(--serif);font-weight:400;margin:0}
 /* logo link (platform brand) */
 .brand{display:inline-flex;align-items:center;flex:none;text-decoration:none;color:var(--wine)}
 .logo{
-  height:44px;width:auto;max-width:130px;
+  /* same visual size as the unified Home navbar (60px tall) so the platform
+     logo is clearly readable instead of a tiny mark. Square 500x500 source,
+     so the height sets both axes and the mark is not stretched. */
+  height:60px;width:auto;max-width:160px;
   object-fit:contain;border-radius:8px;
   display:block;
 }
@@ -323,7 +326,7 @@ input[aria-invalid="true"]{border-color:var(--danger)}
 /* keep the navbar readable on small phones: the tag is decorative */
 @media (max-width:520px){
   .platform-tag{display:none}
-  .logo{height:36px}
+  .logo{height:46px}
   .tabs a{padding:.45rem .5rem;font-size:.88rem}
 }
 
