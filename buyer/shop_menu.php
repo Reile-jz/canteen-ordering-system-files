@@ -19,15 +19,6 @@ if (!$shop) {
 $page_title = $shop['shop_name'] . " Menu - QCU C.O.S.T.";
 /* the shop2 front-end stylesheet, loaded for this page only */
 $extra_css = ['css/shop.css'];
-/* shop2's own navbar (Overview · Menu · Checkout · Log-in · cart) */
-$nav_context = 'shop';
-
-/* Adding to the cart sends the buyer back to this page with a flash message
-   (actions/cart_process.php always redirects to shop_menu.php?shop_id=N).
-   Read the flash flag here, before navbar.php prints and clears it, so the
-   page can reopen on the menu instead of bouncing to the overview. */
-$nav_from_action = !empty($_SESSION['success']) || !empty($_SESSION['error']);
-
 include '../includes/navbar.php';
 
 $catStmt = mysqli_prepare($conn, "SELECT DISTINCT category FROM shop_items WHERE shop_id = ? ORDER BY category ASC");
@@ -47,16 +38,6 @@ $itemsRes = mysqli_stmt_get_result($itemStmt);
 
 $other_shop_in_cart = !empty($_SESSION['cart']) && ($_SESSION['cart_shop_id'] ?? 0) !== $shop_id;
 $is_buyer = isset($_SESSION['user_id']) && ($_SESSION['role'] ?? '') === 'buyer';
-
-/* the other real stalls, shown in the overview's "More canteen shops" block */
-$otherShopsStmt = mysqli_prepare($conn, "SELECT id, shop_name, is_open FROM shops WHERE id <> ? ORDER BY id ASC");
-mysqli_stmt_bind_param($otherShopsStmt, "i", $shop_id);
-mysqli_stmt_execute($otherShopsStmt);
-$otherShopsRes = mysqli_stmt_get_result($otherShopsStmt);
-
-/* which view opens first: the menu when a category link was followed or when
-   we just came back from a cart action, otherwise shop2's overview */
-$start_view = ($selected_cat !== 'All' || $nav_from_action) ? 'menu' : 'overview';
 ?>
 
 <?php if ($other_shop_in_cart): ?>
@@ -71,248 +52,140 @@ $start_view = ($selected_cat !== 'All' || $nav_from_action) ? 'menu' : 'overview
 <?php endif; ?>
 
 <!-- ==========================================================================
-     shop2 front end applied to the real shop
-     (MADE BY ME AND BY RHIAN/shop2-main): Overview first, then the real menu.
-     Every form / query / guard below is the original PHP, unchanged — only the
-     markup around it is restyled. The Overview/Menu views are switched by
-     js/shop.js through #overview / #menu, exactly like the shop2 build.
-     #shopHeader and #menuGrid are kept because the live-polling script at the
-     bottom of this page refreshes exactly those two blocks.
+     shop2 front end applied to the real menu
+     (MADE BY ME AND BY RHIAN/shop2-main): shop header · page heading ·
+     category chips · menu rows. Every form / query / guard below is the
+     original PHP, unchanged — only the markup around it is restyled.
+     #shopHeader and #menuGrid are kept because the live-polling script at
+     the bottom of this page refreshes exactly those two blocks.
      ========================================================================== -->
 <div id="shopHeader">
 
     <header class="shop-header">
         <div class="wrap shop-header-inner">
-            <!-- shop2 branding, with the real stall pinned on the right -->
-            <a class="shop-name" href="#overview">Kainah Diner</a>
+            <!-- shop2 branding, with the real stall named on the right -->
+            <a class="shop-name" href="<?= BASE_URL ?>buyer/shop_menu.php?shop_id=<?= $shop_id ?>">Kainah Diner</a>
             <p class="shop-where">QCU Canteen<strong><?= htmlspecialchars($shop['shop_name']) ?></strong></p>
         </div>
     </header>
 
-</div>
-
-<div class="shop-views" data-start-view="<?= $start_view ?>">
-
-    <!-- ---------------------------------------------------------------
-         VIEW: OVERVIEW (shop2's first screen)
-         --------------------------------------------------------------- -->
-    <section class="view <?= $start_view === 'overview' ? 'is-active' : '' ?>" id="view-overview" data-view="overview">
-
-        <div class="wrap overview-grid">
-            <div class="overview-copy">
-                <div class="overview-top">
-                    <p class="eyebrow">Your campus lunch stop</p>
-                    <?php if ($shop['is_open']): ?>
-                        <span class="open-pill"><span class="dot" aria-hidden="true"></span>Open now</span>
-                    <?php else: ?>
-                        <span class="open-pill is-closed"><span class="dot" aria-hidden="true"></span>Closed</span>
-                    <?php endif; ?>
-                </div>
-                <h1 class="display">Good food. Between classes.</h1>
-                <p class="lead"><?= htmlspecialchars($shop['description'] ?? '') ?> Order ahead, then show your order number at the counter when you pick up.</p>
-                <p class="rating"><span class="star" aria-hidden="true">★</span> <strong>4.8</strong> <span>120 reviews</span></p>
+    <div class="wrap page-head">
+        <div class="head-row">
+            <div>
+                <p class="eyebrow">01 / Choose your food</p>
+                <h1 class="display" id="menu-title">The menu</h1>
             </div>
-
-            <figure class="overview-photo">
-                <img src="<?= BASE_URL ?>assets/images/chicken.jpg" alt="Fried chicken meal with rice and gravy">
-            </figure>
-
-            <div class="facts">
-                <div class="fact-row">
-                    <div><p class="label">Canteen hours</p><p class="fact">6:00 AM–9:00 PM</p></div>
-                    <div><p class="label">Average prep</p><p class="fact">10 minutes</p></div>
-                </div>
-                <div class="fact-row counter-row">
-                    <div><p class="label">Find your counter</p><p class="fact fact-light">Main Canteen – Stall <?= (int) $shop_id ?></p></div>
-                    <span class="big-num" aria-hidden="true"><?= str_pad((string) $shop_id, 2, '0', STR_PAD_LEFT) ?></span>
-                </div>
-            </div>
-
-            <div class="cta">
-                <h2 class="h2">Less waiting. More eating.</h2>
-                <p class="muted">Choose your meal → Place your order → Pay at the counter. Keep your order number handy for pickup.</p>
-                <a class="btn btn-primary btn-wide" href="#menu"><span>Explore the menu</span><span aria-hidden="true">→</span></a>
-            </div>
-        </div>
-
-        <div class="wrap about-grid">
-            <figure class="canteen-photo">
-                <img src="<?= BASE_URL ?>assets/images/canteen2.jpg" alt="Students seated in the QCU canteen" loading="lazy">
-            </figure>
-
-            <section class="reviews" id="reviews">
-                <p class="eyebrow">Customer feedback</p>
-                <h2 class="h2">Ratings &amp; reviews</h2>
-                <details class="review-details">
-                    <summary>
-                        <span><strong class="avg">4.8<small>/5</small></strong> <span class="stars" aria-label="4.8 out of 5 stars">★★★★★</span></span>
-                        <span class="read">Read reviews <span aria-hidden="true">⌄</span></span>
-                    </summary>
-                    <article class="review"><p class="review-top"><strong>Alex M.</strong><span class="stars" aria-label="5 out of 5">★★★★★</span></p><p>“The Pork Sisig with Egg was flavorful, and the serving was satisfying.”</p></article>
-                    <article class="review"><p class="review-top"><strong>Jamie R.</strong><span class="stars" aria-label="5 out of 5">★★★★★</span></p><p>“Ordering ahead made pickup more convenient. The process was easy to follow.”</p></article>
-                    <article class="review"><p class="review-top"><strong>Morgan T.</strong><span class="stars" aria-label="4 out of 5">★★★★☆</span></p><p>“The iced tea was refreshing and paired well with the meal.”</p></article>
-                </details>
-                <p class="note">Sample ratings and reviews — replace with verified customer feedback before launch.</p>
-            </section>
-
-            <section class="contact" id="contact">
-                <p class="eyebrow">Get in touch</p>
-                <h2 class="h2">Contact us</h2>
-                <ul class="contact-list">
-                    <li><span class="label">Phone</span><a href="tel:+633456786767">+63 345 678 6767</a></li>
-                    <li><span class="label">Email</span><a href="mailto:costcanteen@gmail.com">costcanteen@gmail.com</a></li>
-                    <li><span class="label">Counter</span><span>Main Canteen – Stall <?= (int) $shop_id ?></span></li>
-                </ul>
-            </section>
-        </div>
-
-        <div class="wrap">
-            <?php if (mysqli_num_rows($otherShopsRes) > 0): ?>
-                <section class="more-shops">
-                    <h2 class="h2">More canteen shops</h2>
-                    <div class="shop-options">
-                        <?php while ($other = mysqli_fetch_assoc($otherShopsRes)): ?>
-                            <a href="<?= BASE_URL ?>buyer/shop_menu.php?shop_id=<?= (int) $other['id'] ?>">
-                                <span class="label">Shop #<?= (int) $other['id'] ?></span>
-                                <h3><?= htmlspecialchars($other['shop_name']) ?></h3>
-                                <span class="soon<?= $other['is_open'] ? '' : ' is-closed' ?>"><?= $other['is_open'] ? 'Open now' : 'Closed' ?></span>
-                            </a>
-                        <?php endwhile; ?>
-                    </div>
-                </section>
+            <?php if ($shop['is_open']): ?>
+                <span class="open-pill"><span class="dot" aria-hidden="true"></span>Open now</span>
+            <?php else: ?>
+                <span class="open-pill is-closed"><span class="dot" aria-hidden="true"></span>Closed</span>
             <?php endif; ?>
-            <p class="preview-note">Sample ratings and reviews. Food images are illustrative.</p>
         </div>
+        <p class="lead"><?= htmlspecialchars($shop['description'] ?? '') ?></p>
+        <p class="tiny muted">Counter pickup · <?= htmlspecialchars($shop['shop_name']) ?> · QCU Canteen</p>
 
-    </section>
-
-
-    <!-- ---------------------------------------------------------------
-         VIEW: MENU (the real menu, unchanged backend)
-         --------------------------------------------------------------- -->
-    <section class="view <?= $start_view === 'menu' ? 'is-active' : '' ?>" id="view-menu" data-view="menu">
-
-        <div class="wrap page-head">
-            <div class="head-row">
-                <div>
-                    <p class="eyebrow">01 / Choose your food</p>
-                    <h1 class="display" id="menu-title">The menu</h1>
-                </div>
-                <?php if ($shop['is_open']): ?>
-                    <span class="open-pill"><span class="dot" aria-hidden="true"></span>Open now</span>
-                <?php else: ?>
-                    <span class="open-pill is-closed"><span class="dot" aria-hidden="true"></span>Closed</span>
-                <?php endif; ?>
-            </div>
-            <p class="lead"><?= htmlspecialchars($shop['description'] ?? '') ?></p>
-            <p class="tiny muted">Counter pickup · <?= htmlspecialchars($shop['shop_name']) ?> · QCU Canteen</p>
-
-            <!-- Category Filter (the same server-side links as before) -->
-            <nav class="jump" aria-label="Menu categories">
-                <a href="?shop_id=<?= $shop_id ?>&category=All" class="<?= $selected_cat === 'All' ? 'is-active' : '' ?>">All</a>
-                <?php while ($cat = mysqli_fetch_assoc($catRes)): ?>
-                    <a href="?shop_id=<?= $shop_id ?>&category=<?= urlencode($cat['category']) ?>"
-                       class="<?= $selected_cat === $cat['category'] ? 'is-active' : '' ?>">
-                        <?= htmlspecialchars($cat['category']) ?>
-                    </a>
-                <?php endwhile; ?>
-            </nav>
-        </div>
-
-        <!-- Menu Items -->
-        <div id="menuGrid" class="wrap menu-grid">
-            <?php
-            /* items arrive grouped by category, so a new category opens a new section */
-            $current_cat = null;
-            $photo_slot = 0;
-            while ($item = mysqli_fetch_assoc($itemsRes)):
-                $is_sold_out = (!$item['is_available'] || $item['stock'] <= 0);
-
-                if ($item['category'] !== $current_cat):
-                    if ($current_cat !== null): ?>
-                        </section>
-                    <?php endif; ?>
-                    <section class="menu-section">
-                        <div class="section-head">
-                            <h2 class="h2"><?= htmlspecialchars($item['category']) ?></h2>
-                        </div>
-                    <?php $current_cat = $item['category'];
-                endif;
-
-                /* photo: the four sample shots from the shop2 build, picked by name */
-                $name_lc = strtolower($item['item_name']);
-                if (strpos($name_lc, 'egg') !== false || strpos($name_lc, 'sisig') !== false || strpos($name_lc, 'siomai') !== false) {
-                    $photo = 'sisig.jpg';
-                } elseif (strpos($name_lc, 'tea') !== false || strpos($name_lc, 'juice') !== false) {
-                    $photo = 'icetea.jpg';
-                } elseif (strpos($name_lc, 'shake') !== false || strpos($name_lc, 'mango') !== false) {
-                    $photo = 'mangoshake.jpg';
-                } else {
-                    $photo = ($photo_slot++ % 2 === 0) ? 'chicken.jpg' : 'sisig.jpg';
-                }
-                ?>
-                <article class="item<?= $is_sold_out ? ' is-sold-out' : '' ?>">
-                    <img class="item-img" src="<?= BASE_URL ?>assets/images/<?= $photo ?>"
-                         alt="<?= htmlspecialchars($item['item_name']) ?>" loading="lazy">
-
-                    <div class="item-body">
-                        <h3><?= htmlspecialchars($item['item_name']) ?></h3>
-                        <?php if (!empty($item['description'])): ?>
-                            <p class="desc"><?= htmlspecialchars($item['description']) ?></p>
-                        <?php endif; ?>
-                        <ul class="tags">
-                            <li class="tag"><?= htmlspecialchars($item['category']) ?></li>
-                            <?php if ($is_sold_out): ?>
-                                <li class="tag tag-best">Sold Out</li>
-                            <?php else: ?>
-                                <li class="tag"><?= (int) $item['stock'] ?> left</li>
-                            <?php endif; ?>
-                        </ul>
-                        <p class="price">₱<?= number_format($item['price'], 2) ?></p>
-                    </div>
-
-                    <div class="item-foot">
-                        <span class="meta"><?= $is_sold_out ? 'Not available right now' : 'Counter pickup · 1 serving' ?></span>
-
-                        <div class="control">
-                            <?php if (!$shop['is_open']): ?>
-                                <button type="button" class="btn btn-outline" disabled>Stall Closed</button>
-                            <?php elseif ($is_sold_out): ?>
-                                <button type="button" class="btn btn-outline" disabled>Sold Out</button>
-                            <?php elseif (!$is_buyer): ?>
-                                <!-- Pag hindi pa naka-login, bubuksan agad yung Login/Sign-Up popup -->
-                                <button type="button" class="btn btn-primary"
-                                    onclick="openAuthModal('login', '<?= BASE_URL ?>buyer/shop_menu.php?shop_id=<?= $shop_id ?>')">
-                                    Add to Cart
-                                </button>
-                            <?php else: ?>
-                                <form action="<?= BASE_URL ?>actions/cart_process.php" method="POST" class="add-form">
-                                    <input type="hidden" name="action" value="add">
-                                    <input type="hidden" name="item_id" value="<?= $item['id'] ?>">
-                                    <input type="hidden" name="shop_id" value="<?= $shop_id ?>">
-                                    <input type="number" name="quantity" value="1" min="1" max="<?= $item['stock'] ?>" class="qty-input" aria-label="Quantity">
-                                    <button type="submit" class="btn btn-primary" style="flex:1;">Add to Cart</button>
-                                </form>
-                            <?php endif; ?>
-                        </div>
-                    </div>
-                </article>
+        <!-- Category Filter (the same server-side links as before) -->
+        <nav class="jump" aria-label="Menu categories">
+            <a href="?shop_id=<?= $shop_id ?>&category=All" class="<?= $selected_cat === 'All' ? 'is-active' : '' ?>">All</a>
+            <?php while ($cat = mysqli_fetch_assoc($catRes)): ?>
+                <a href="?shop_id=<?= $shop_id ?>&category=<?= urlencode($cat['category']) ?>"
+                   class="<?= $selected_cat === $cat['category'] ? 'is-active' : '' ?>">
+                    <?= htmlspecialchars($cat['category']) ?>
+                </a>
             <?php endwhile; ?>
-            <?php if ($current_cat !== null): ?>
-                </section>
-            <?php endif; ?>
-        </div>
-
-        <div class="wrap">
-            <p class="allergy">Food allergy? Ask the stall team about ingredients before ordering.</p>
-            <p class="tiny muted">Food images are illustrative.</p>
-        </div>
-
-    </section>
+        </nav>
+    </div>
 
 </div>
 
-<script src="<?= BASE_URL ?>js/shop.js"></script>
+<!-- Menu Items -->
+<div id="menuGrid" class="wrap menu-grid">
+    <?php
+    /* items arrive grouped by category, so a new category opens a new section */
+    $current_cat = null;
+    $photo_slot = 0;
+    while ($item = mysqli_fetch_assoc($itemsRes)):
+        $is_sold_out = (!$item['is_available'] || $item['stock'] <= 0);
+
+        if ($item['category'] !== $current_cat):
+            if ($current_cat !== null): ?>
+                </section>
+            <?php endif; ?>
+            <section class="menu-section">
+                <div class="section-head">
+                    <h2 class="h2"><?= htmlspecialchars($item['category']) ?></h2>
+                </div>
+            <?php $current_cat = $item['category'];
+        endif;
+
+        /* photo: the four sample shots from the shop2 build, picked by name */
+        $name_lc = strtolower($item['item_name']);
+        if (strpos($name_lc, 'egg') !== false || strpos($name_lc, 'sisig') !== false || strpos($name_lc, 'siomai') !== false) {
+            $photo = 'sisig.jpg';
+        } elseif (strpos($name_lc, 'tea') !== false || strpos($name_lc, 'juice') !== false) {
+            $photo = 'icetea.jpg';
+        } elseif (strpos($name_lc, 'shake') !== false || strpos($name_lc, 'mango') !== false) {
+            $photo = 'mangoshake.jpg';
+        } else {
+            $photo = ($photo_slot++ % 2 === 0) ? 'chicken.jpg' : 'sisig.jpg';
+        }
+        ?>
+        <article class="item<?= $is_sold_out ? ' is-sold-out' : '' ?>">
+            <img class="item-img" src="<?= BASE_URL ?>assets/images/<?= $photo ?>"
+                 alt="<?= htmlspecialchars($item['item_name']) ?>" loading="lazy">
+
+            <div class="item-body">
+                <h3><?= htmlspecialchars($item['item_name']) ?></h3>
+                <?php if (!empty($item['description'])): ?>
+                    <p class="desc"><?= htmlspecialchars($item['description']) ?></p>
+                <?php endif; ?>
+                <ul class="tags">
+                    <li class="tag"><?= htmlspecialchars($item['category']) ?></li>
+                    <?php if ($is_sold_out): ?>
+                        <li class="tag tag-best">Sold Out</li>
+                    <?php else: ?>
+                        <li class="tag"><?= (int) $item['stock'] ?> left</li>
+                    <?php endif; ?>
+                </ul>
+                <p class="price">₱<?= number_format($item['price'], 2) ?></p>
+            </div>
+
+            <div class="item-foot">
+                <span class="meta"><?= $is_sold_out ? 'Not available right now' : 'Counter pickup · 1 serving' ?></span>
+
+                <div class="control">
+                    <?php if (!$shop['is_open']): ?>
+                        <button type="button" class="btn btn-outline" disabled>Stall Closed</button>
+                    <?php elseif ($is_sold_out): ?>
+                        <button type="button" class="btn btn-outline" disabled>Sold Out</button>
+                    <?php elseif (!$is_buyer): ?>
+                        <!-- Pag hindi pa naka-login, bubuksan agad yung Login/Sign-Up popup -->
+                        <button type="button" class="btn btn-primary"
+                            onclick="openAuthModal('login', '<?= BASE_URL ?>buyer/shop_menu.php?shop_id=<?= $shop_id ?>')">
+                            Add to Cart
+                        </button>
+                    <?php else: ?>
+                        <form action="<?= BASE_URL ?>actions/cart_process.php" method="POST" class="add-form">
+                            <input type="hidden" name="action" value="add">
+                            <input type="hidden" name="item_id" value="<?= $item['id'] ?>">
+                            <input type="hidden" name="shop_id" value="<?= $shop_id ?>">
+                            <input type="number" name="quantity" value="1" min="1" max="<?= $item['stock'] ?>" class="qty-input" aria-label="Quantity">
+                            <button type="submit" class="btn btn-primary" style="flex:1;">Add to Cart</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            </div>
+        </article>
+    <?php endwhile; ?>
+    <?php if ($current_cat !== null): ?>
+        </section>
+    <?php endif; ?>
+</div>
+
+<div class="wrap">
+    <p class="allergy">Food allergy? Ask the stall team about ingredients before ordering.</p>
+    <p class="tiny muted">Food images are illustrative.</p>
+</div>
 
 <script>
 setInterval(() => {

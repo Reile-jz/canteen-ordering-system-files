@@ -23,16 +23,9 @@ $nav_menu_href = $nav_is_home ? '#stalls' : BASE_URL . 'index.php#stalls';
 $nav_about_href = $nav_is_home ? '#about' : BASE_URL . 'index.php#about';
 $nav_contact_href = $nav_is_home ? '#contact' : BASE_URL . 'index.php#contact';
 
-/* the pages that keep the original 50px bar + 320x250 logo
-   (unified Home and the shop pages); everything else uses the compact bar */
-/* ---------------------------------------------------------------
-   Shop pages use shop2's own bar, exactly as it is in
-   "MADE BY ME AND BY RHIAN/shop2-main": Overview · Menu · Checkout ·
-   Log-in · cart. A page switches to it by setting $nav_context = 'shop';
-   before including this file.
-   --------------------------------------------------------------- */
-$nav_is_shop = (($nav_context ?? '') === 'shop');
-$nav_hero = $nav_is_home || $nav_is_shop;
+/* the two pages that keep the original 50px bar + 320x250 logo
+   (unified Home and the shop2 menu); everything else uses the compact bar */
+$nav_hero = $nav_is_home || ($nav_script === 'shop_menu.php');
 
 if (!function_exists('statusBadge')) {
     function statusBadge($status) {
@@ -80,36 +73,7 @@ if (!function_exists('statusBadge')) {
 
     <nav aria-label="Main navigation">
         <ul>
-            <?php if ($nav_is_shop): ?>
-                <!-- Shop bar — identical to "MADE BY ME AND BY RHIAN/shop2-main":
-                     Overview · Menu · Checkout · Log-in · cart.
-                     Overview/Menu switch views on this page (#overview / #menu);
-                     Checkout is the real buyer/checkout.php. -->
-                <li><a href="#overview" data-nav="overview" class="active">Overview</a></li>
-                <li><a href="#menu" data-nav="menu">Menu</a></li>
-                <li><a href="<?= BASE_URL ?>buyer/checkout.php">Checkout</a></li>
-
-                <!-- Log-in turns into the buyer's first name once signed in -->
-                <li>
-                    <?php if ($role === 'buyer'): ?>
-                        <a href="<?= BASE_URL ?>buyer/my_orders.php" class="login-btn" title="My account">
-                            <i class="fa-solid fa-user"></i><span><?= htmlspecialchars($nav_first !== '' ? $nav_first : 'Account') ?></span>
-                        </a>
-                    <?php else: ?>
-                        <a href="#" class="login-btn" title="Log-in / Sign Up"
-                           onclick="openAuthModal('login'); return false;">
-                            <i class="fa-solid fa-user"></i><span>Log-in</span>
-                        </a>
-                    <?php endif; ?>
-                </li>
-
-                <!-- cart: icon + count only, far right next to the Log-in pill -->
-                <li>
-                    <a href="<?= BASE_URL ?>buyer/cart.php" class="cart-btn" title="Cart" aria-label="Cart">
-                        <i class="fa-solid fa-shopping-cart"></i><span class="cart-count">(<span><?= (int) $cart_count ?></span>)</span>
-                    </a>
-                </li>
-            <?php elseif ($role === 'seller'): ?>
+            <?php if ($role === 'seller'): ?>
                 <!-- Seller links (same pill styling as the buyer links) -->
                 <li><a href="<?= BASE_URL ?>seller/orders.php"<?= $nav_script === 'orders.php' ? ' aria-current="page"' : '' ?>>Orders</a></li>
                 <li><a href="<?= BASE_URL ?>seller/manage.php"<?= $nav_script === 'manage.php' ? ' aria-current="page"' : '' ?>>Manage</a></li>
