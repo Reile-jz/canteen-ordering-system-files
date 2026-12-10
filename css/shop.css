@@ -1359,4 +1359,19 @@ main.container > .alert {
     .item-foot {
         gap: 0.6rem;
     }
+
+    /* stack cart item controls cleanly on narrow phones */
+    .cart-row {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .cart-row-controls {
+        width: 100%;
+        justify-content: space-between;
+    }
+
+    .checkout-empty-actions .btn {
+        width: 100%;
+    }
 }

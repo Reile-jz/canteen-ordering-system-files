@@ -1255,3 +1255,143 @@ main.container{
 .modal-box .btn{
    margin: 0;
 }
+
+/* ==========================================================================
+   14. TABLET & MOBILE RESPONSIVE RULES (desktop > 1023px stays untouched)
+   ========================================================================== */
+
+/* tablet & smaller (<= 1023px): fluid widths, zero horizontal overflow */
+@media (max-width: 1023px){
+   .content{
+      margin-left: 0;
+      margin-top: 48px;
+      padding: 0 24px 24px;
+   }
+   .content h2{
+      font-size: clamp(3.2rem, 11vw, 6.2rem);
+      line-height: 0.95;
+      top: 0;
+      margin: 0 0 12px;
+   }
+   .line{
+      width: min(320px, 85%);
+      margin: 14px 0 18px;
+   }
+   .content p{
+      margin-left: 0;
+      max-width: 600px;
+   }
+   .content .btn{
+      margin-left: 0;
+   }
+   .sb,
+   .sbb,
+   .aap{
+      padding: 40px 24px;
+      min-height: auto;
+   }
+   .sb p{
+      width: 100%;
+      max-width: 600px;
+   }
+   .lineee{
+      width: min(380px, 85%);
+   }
+   .sbcard{
+      width: 100%;
+      max-width: 460px;
+   }
+   .sbb h2,
+   .a-page h2,
+   .aap h2{
+      font-size: clamp(2.2rem, 7vw, 3.6rem);
+      line-height: 1.1;
+      margin: 20px 0 28px;
+      top: 0;
+   }
+   .sbb h3{
+      font-size: 1.5rem;
+      line-height: 1.25;
+      margin: 20px 0 12px;
+      top: 0;
+   }
+   .sbbcard{
+      width: 100%;
+      max-width: 360px;
+      padding: 12px 16px;
+   }
+   .a-page{
+      padding: 48px 24px;
+      min-height: auto;
+      flex-direction: column;
+   }
+   .a-page p{
+      width: 100%;
+      margin-top: 16px;
+   }
+   .acard,
+   .aacard,
+   .aapcard{
+      width: 100%;
+      max-width: 680px;
+      height: auto;
+      padding: 20px 18px;
+   }
+   .c-page{
+      padding: 36px 20px;
+      min-height: auto;
+   }
+   .contact-box{
+      width: 100%;
+      max-width: 720px;
+      flex-direction: column;
+      gap: 24px;
+      padding: 24px 20px;
+   }
+   .contact-info,
+   .contact-form{
+      width: 100%;
+   }
+}
+
+/* mobile phones (<= 600px): single-column cards & comfortable touch targets */
+@media (max-width: 600px){
+   .content{
+      margin-top: 28px;
+      padding: 0 16px 20px;
+   }
+   .content h2{
+      font-size: clamp(2.6rem, 14vw, 4rem);
+   }
+   .content p{
+      font-size: 0.98rem;
+   }
+   .sb,
+   .sbb,
+   .a-page,
+   .aap{
+      padding: 32px 14px;
+   }
+   .sbcard-img{
+      height: 220px;
+   }
+   .sbcard .c-footer{
+      flex-direction: column;
+      align-items: flex-start;
+      min-height: auto;
+      padding: 16px;
+   }
+   .sbcard h3,
+   .sb .sbcard-desc{
+      margin-left: 0;
+   }
+   .sbcard .btn-m{
+      width: 100%;
+      text-align: center;
+      min-height: 44px;
+   }
+   .contact-form input,
+   .contact-form textarea{
+      font-size: 16px;
+   }
+}

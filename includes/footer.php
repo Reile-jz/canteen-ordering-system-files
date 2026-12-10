@@ -95,6 +95,26 @@ function switchAuthTab(tab) {
     document.getElementById('tabLogin').className = isLogin ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
     document.getElementById('tabSignup').className = isLogin ? 'btn btn-outline btn-sm' : 'btn btn-primary btn-sm';
 }
+
+/* toggle mobile/tablet hamburger navigation drawer */
+(function () {
+    var toggle = document.querySelector('.nav-toggle');
+    var nav = document.getElementById('mainNav');
+    if (!toggle || !nav) return;
+
+    toggle.addEventListener('click', function () {
+        var open = nav.classList.toggle('is-open');
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+
+    /* close the drawer automatically after picking a link */
+    nav.addEventListener('click', function (e) {
+        if (e.target.closest('a')) {
+            nav.classList.remove('is-open');
+            toggle.setAttribute('aria-expanded', 'false');
+        }
+    });
+})();
 </script>
 
 <?php if (!empty($_SESSION['open_auth'])): unset($_SESSION['open_auth']); ?>

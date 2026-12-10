@@ -83,7 +83,12 @@ if (!function_exists('statusBadge')) {
         <img src="<?= BASE_URL ?>assets/images/costlogo.jpg.png" class="logo" alt="QCU C.O.S.T. logo">
     </a>
 
-    <nav aria-label="Main navigation">
+    <!-- hamburger button shown only on tablet/mobile (<= 900px) -->
+    <button type="button" class="nav-toggle" aria-label="Toggle navigation" aria-expanded="false" aria-controls="mainNav">
+        <i class="fa-solid fa-bars" aria-hidden="true"></i>
+    </button>
+
+    <nav id="mainNav" aria-label="Main navigation">
         <ul>
             <?php if ($nav_is_shop): ?>
                 <!-- Shop bar — identical to "MADE BY ME AND BY RHIAN/shop2-main":
