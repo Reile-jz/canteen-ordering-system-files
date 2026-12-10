@@ -1272,9 +1272,14 @@ main.container{
       align-items: flex-start;
    }
    .content > a{
-      /* keep the CTA grouped cleanly below the paragraph, lifted comfortably above the bottom edge */
-      margin-top: 8px;
+      /* keep CTA right under the tagline instead of pinned to the very bottom */
+      margin-top: 6px;
       padding-top: 0;
+   }
+   .content .btn{
+      /* slightly larger CTA button on tablet/mobile for better balance */
+      padding: 15px 34px;
+      font-size: 1.05rem;
    }
    .content h2{
       font-size: clamp(3.2rem, 11vw, 6.2rem);
@@ -1284,14 +1289,17 @@ main.container{
    }
    .line{
       width: min(320px, 85%);
-      margin: 14px 0 0;
+      /* nudge the red line down slightly below QCU's C.O.S.T. */
+      margin: 24px 0 0;
    }
    .content p{
-      /* expand space between the red line and the tagline to fill the hero proportionately */
-      margin-top: auto;
+      /* move tagline up into the middle space and enlarge slightly */
+      margin-top: clamp(32px, 6vh, 64px);
       margin-left: 0;
-      margin-bottom: 18px;
-      padding-top: 28px;
+      margin-bottom: 24px;
+      padding-top: 0;
+      font-size: 1.12rem;
+      line-height: 1.65;
       max-width: 600px;
    }
    .content .btn{
@@ -1382,7 +1390,8 @@ main.container{
       font-size: clamp(3.2rem, 15vw, 4.4rem);
    }
    .content p{
-      font-size: 0.98rem;
+      font-size: 1.08rem;
+      line-height: 1.65;
    }
    .sb,
    .sbb,
