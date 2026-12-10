@@ -59,8 +59,7 @@ include '../includes/navbar.php';
         <h1 class="display" id="checkout-title">Checkout</h1>
         <?php if ($is_buyer && !empty($cart)): ?>
             <!-- subtitle and back link when ready to place an order -->
-            <p class="lead">A few details, then we'll get cooking for <?= htmlspecialchars($_SESSION['cart_shop_name']) ?>.</p>
-            <p><a class="back-link" href="<?= BASE_URL ?>buyer/cart.php">&larr; Back to Cart</a></p>
+            <p class="lead">Review your items, set your pickup time, and place your order for <?= htmlspecialchars($_SESSION['cart_shop_name']) ?>.</p>
         <?php else: ?>
             <!-- subtitle when login or cart items are still needed -->
             <p class="lead">Review your pickup details and order summary before placing your order.</p>
@@ -96,6 +95,53 @@ include '../includes/navbar.php';
             </div>
         </div>
     <?php else: ?>
+        <!-- Stacked Cart Controls (update qty, remove item, clear cart, add more) -->
+        <div class="wrap checkout-cart-section">
+            <div class="checkout-cart-bar">
+                <h2 class="h2">Your cart (<?= (int) $cart_item_count ?> item<?= $cart_item_count === 1 ? '' : 's' ?>)</h2>
+                <div class="checkout-cart-actions">
+                    <!-- return to stall menu to add more items -->
+                    <a href="<?= BASE_URL ?>buyer/shop_menu.php?shop_id=<?= (int) ($_SESSION['cart_shop_id'] ?? $shop_id) ?>#menu" class="btn btn-outline btn-sm">
+                        + Add More Items
+                    </a>
+                    <!-- clear entire cart and return to checkout -->
+                    <form action="<?= BASE_URL ?>actions/cart_process.php" method="POST">
+                        <input type="hidden" name="action" value="clear">
+                        <input type="hidden" name="redirect" value="<?= BASE_URL ?>buyer/checkout.php?shop_id=<?= $shop_id ?>">
+                        <button type="submit" class="btn btn-outline btn-sm">Clear Cart</button>
+                    </form>
+                </div>
+            </div>
+
+            <ul class="cart-list">
+                <?php foreach ($cart as $item): ?>
+                    <?php $subtotal = $item['price'] * $item['quantity']; ?>
+                    <li class="cart-row">
+                        <div class="cart-row-info">
+                            <h3><?= htmlspecialchars($item['item_name']) ?></h3>
+                            <span>₱<?= number_format($item['price'], 2) ?> each</span>
+                        </div>
+                        <div class="cart-row-controls">
+                            <!-- update item quantity via actions/cart_process.php -->
+                            <form action="<?= BASE_URL ?>actions/cart_process.php" method="POST" class="cart-qty-form">
+                                <input type="hidden" name="action" value="update">
+                                <input type="hidden" name="item_id" value="<?= (int) $item['item_id'] ?>">
+                                <input type="number" name="quantity" value="<?= (int) $item['quantity'] ?>" min="1" max="<?= (int) $item['max_stock'] ?>" class="cart-qty-input" aria-label="Quantity for <?= htmlspecialchars($item['item_name']) ?>">
+                                <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                            </form>
+                            <strong class="cart-row-price">₱<?= number_format($subtotal, 2) ?></strong>
+                            <!-- remove item via actions/cart_process.php -->
+                            <form action="<?= BASE_URL ?>actions/cart_process.php" method="POST">
+                                <input type="hidden" name="action" value="remove">
+                                <input type="hidden" name="item_id" value="<?= (int) $item['item_id'] ?>">
+                                <button type="submit" class="cart-remove-btn">Remove</button>
+                            </form>
+                        </div>
+                    </li>
+                <?php endforeach; ?>
+            </ul>
+        </div>
+
         <!-- Shop2 two-column Checkout form wired directly to actions/order_process.php -->
         <form action="<?= BASE_URL ?>actions/order_process.php" method="POST" enctype="multipart/form-data" class="wrap checkout-grid">
             <input type="hidden" name="action" value="place_order">
@@ -160,7 +206,7 @@ include '../includes/navbar.php';
             <div class="checkout-side">
                 <div class="section-head">
                     <h2 class="h2">One last look</h2>
-                    <a class="edit-link" href="<?= BASE_URL ?>buyer/cart.php">Edit cart</a>
+                    <a class="edit-link" href="<?= BASE_URL ?>buyer/shop_menu.php?shop_id=<?= (int) ($_SESSION['cart_shop_id'] ?? $shop_id) ?>#menu">Add more</a>
                 </div>
 
                 <aside class="summary-card" aria-label="Order summary">

@@ -517,6 +517,8 @@ a {
     padding: 10px 12px;
     border: 1px solid var(--border);
     border-radius: 8px;
+    /* match shop2 global sans font on all inputs */
+    font-family: var(--sans);
     font-size: 0.95rem;
     background: #fff;
 }

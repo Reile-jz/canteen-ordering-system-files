@@ -97,10 +97,6 @@ if (!function_exists('statusBadge')) {
                     <a href="<?= $nav_is_checkout ? (BASE_URL . 'buyer/shop_menu.php?shop_id=' . $nav_shop_id . '#menu') : '#menu' ?>"
                        data-nav="menu">Menu</a>
                 </li>
-                <li>
-                    <a href="<?= BASE_URL ?>buyer/checkout.php?shop_id=<?= $nav_shop_id ?>"
-                       <?= $nav_is_checkout ? 'class="active" aria-current="page"' : '' ?>>Checkout</a>
-                </li>
 
                 <!-- Log-in turns into the buyer's first name once signed in -->
                 <li>
@@ -117,10 +113,12 @@ if (!function_exists('statusBadge')) {
                     <?php endif; ?>
                 </li>
 
-                <!-- cart: icon + count only, far right next to the Log-in pill -->
+                <!-- combined Checkout + Cart button on the shop bar -->
                 <li>
-                    <a href="<?= BASE_URL ?>buyer/cart.php" class="cart-btn" title="Cart" aria-label="Cart">
-                        <i class="fa-solid fa-shopping-cart"></i><span class="cart-count">(<span><?= (int) $cart_count ?></span>)</span>
+                    <a href="<?= BASE_URL ?>buyer/checkout.php?shop_id=<?= $nav_shop_id ?>"
+                       class="cart-btn" title="Checkout" aria-label="Checkout"
+                       <?= $nav_is_checkout ? 'aria-current="page"' : '' ?>>
+                        <i class="fa-solid fa-shopping-cart"></i><span>Checkout</span><span class="cart-count">(<span><?= (int) $cart_count ?></span>)</span>
                     </a>
                 </li>
             <?php elseif ($role === 'seller'): ?>
@@ -160,13 +158,15 @@ if (!function_exists('statusBadge')) {
                     <li><a href="<?= BASE_URL ?>actions/logout.php" style="color: var(--wine);">Logout</a></li>
                 <?php endif; ?>
 
-                <!-- cart: icon + count only, far right next to the Log-in pill -->
-                <li>
-                    <a href="<?= BASE_URL ?>buyer/cart.php" class="cart-btn" title="Cart" aria-label="Cart"
-                       <?= $nav_script === 'cart.php' ? 'aria-current="page"' : '' ?>>
-                        <i class="fa-solid fa-shopping-cart"></i><span class="cart-count">(<span><?= (int) $cart_count ?></span>)</span>
-                    </a>
-                </li>
+                <?php if (!$nav_is_home): ?>
+                    <!-- cart: hidden on Home, kept on non-shop pages pointing to Checkout -->
+                    <li>
+                        <a href="<?= BASE_URL ?>buyer/checkout.php" class="cart-btn" title="Checkout" aria-label="Checkout"
+                           <?= $nav_script === 'cart.php' ? 'aria-current="page"' : '' ?>>
+                            <i class="fa-solid fa-shopping-cart"></i><span class="cart-count">(<span><?= (int) $cart_count ?></span>)</span>
+                        </a>
+                    </li>
+                <?php endif; ?>
             <?php endif; ?>
         </ul>
     </nav>

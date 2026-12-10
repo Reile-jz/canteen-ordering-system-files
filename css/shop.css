@@ -1091,6 +1091,121 @@ main.container > .alert {
     margin-top: 0.25rem;
 }
 
+/* ----- stacked cart section on checkout (from shop2-main/style.css) ----- */
+.checkout-cart-section {
+    /* spacing between cart items block and checkout form */
+    padding-top: 1.4rem;
+    padding-bottom: 1.2rem;
+    border-bottom: 1px solid var(--line);
+}
+
+.checkout-cart-bar {
+    /* header row with "Your cart" and "+ Add more items" / "Clear Cart" */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    margin-bottom: 0.85rem;
+}
+
+.checkout-cart-actions {
+    /* action group for Add More + Clear Cart */
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex-wrap: wrap;
+}
+
+.cart-list {
+    /* top-bordered item list matching shop2-main */
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 2px solid var(--text);
+}
+
+.cart-row {
+    /* item info left, subtotal + qty controls + remove right */
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.75rem 1rem;
+    padding: 0.9rem 0;
+    border-bottom: 1px solid var(--line);
+}
+
+.cart-row-info h3 {
+    /* serif item title matching shop2 */
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.15rem;
+    margin: 0;
+    color: var(--text);
+}
+
+.cart-row-info span {
+    /* unit price subtext */
+    font-size: 0.82rem;
+    color: var(--muted);
+}
+
+.cart-row-controls {
+    /* quantity form, line price, and remove button */
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.65rem;
+}
+
+.cart-row-price {
+    /* right-aligned line subtotal */
+    font-weight: 700;
+    color: var(--wine);
+    min-width: 72px;
+    text-align: right;
+}
+
+.cart-qty-form {
+    /* inline qty input + update button */
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+}
+
+.cart-qty-input {
+    /* compact numeric input matching shop2 inputs */
+    width: 70px;
+    min-height: 38px;
+    padding: 0.35rem 0.5rem;
+    text-align: center;
+    font-family: var(--sans);
+    font-size: 15px;
+    color: var(--text);
+    background: var(--card);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 6px;
+}
+
+.cart-remove-btn {
+    /* subtle underlined remove link matching shop2 */
+    background: none;
+    border: 0;
+    color: var(--wine);
+    font-size: 0.84rem;
+    font-weight: 600;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0.35rem 0.25rem;
+}
+
+.btn-danger {
+    /* wine-danger button fallback inside shop.css */
+    background: var(--danger);
+    color: #fff;
+}
+
 /* ----- tablet / desktop spacing ----- */
 @media (min-width: 720px) {
     :root {
