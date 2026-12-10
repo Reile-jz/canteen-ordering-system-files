@@ -33,6 +33,25 @@ main.container {
     padding: 0;
 }
 
+/* shop pages sit on shop2's whitish-yellow paper instead of the photo
+   background the rest of the app uses (shop2-main: body{background:var(--milk)}) */
+body {
+    background-color: var(--milk);
+    background-image: none;
+}
+
+/* ----- views -----
+   Overview and Menu are two views on this page; js/shop.js shows one at a time
+   (same mechanism as the shop2 build). */
+.view {
+    display: none;
+    padding-bottom: 3rem;
+}
+
+.view.is-active {
+    display: block;
+}
+
 /* the session alerts printed by includes/navbar.php keep a normal gutter */
 main.container > .alert {
     margin: 0 var(--gutter) 18px;
@@ -122,7 +141,10 @@ main.container > .alert {
 
 /* ----- shop header -----
    The 250px logo hangs ~100px below the 50px navbar, so the shop name sits
-   BESIDE it instead of under it (same solution as the shop2 build). */
+   BESIDE it instead of under it (same solution as the shop2 build).
+   The name + stall label are pushed to the RIGHT of the header (flex-end), so
+   the big logo on the left never crowds them; the stall label stays pinned to
+   the far right edge. */
 .shop-header {
     border-bottom: 1px solid var(--line);
     padding-top: 8px;
@@ -130,9 +152,10 @@ main.container > .alert {
 
 .shop-header-inner {
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
+    justify-content: flex-end;
     align-items: center;
-    gap: 1rem;
+    gap: 1rem clamp(1.5rem, 7vw, 5.5rem);
     padding-top: 22px;
     padding-bottom: 22px;
 }
@@ -163,28 +186,30 @@ main.container > .alert {
     font-size: 0.85rem;
 }
 
-/* tablets: the logo is 130px, so it hangs ~40px under the bar */
+/* tablets: the logo is 130px and the header block is right-aligned, so it
+   only needs the normal gutter on the left */
 @media (min-width: 601px) and (max-width: 1023px) {
     .shop-header {
         padding-top: 0;
     }
 
     .shop-header-inner {
-        padding-left: 200px;
+        padding-left: var(--gutter);
         padding-top: 6px;
         padding-bottom: 6px;
         min-height: 80px;
     }
 }
 
-/* desktop: keep the name just to the right of the 320x250 logo */
+/* desktop: the header block is right-aligned, so it only needs the normal
+   gutter on its left (the 320x250 logo sits far to the left of it) */
 @media (min-width: 1024px) {
     .shop-header {
         padding-top: 0;
     }
 
     .shop-header-inner {
-        padding-left: max(var(--gutter), clamp(0px, 919px - 45vw, 403px));
+        padding-left: var(--gutter);
         padding-top: 30px;
         padding-bottom: 30px;
         min-height: 104px;
@@ -207,6 +232,277 @@ main.container > .alert {
     align-items: baseline;
     justify-content: space-between;
     gap: 1rem;
+}
+
+/* ----- OVERVIEW (shop2's first screen) -----
+   Same rules as shop2-main/style.css §overview, page-scoped here. */
+.overview-grid {
+    display: grid;
+    gap: 1.6rem;
+    padding-top: 2rem;
+    grid-template-columns: 1fr;
+}
+
+.overview-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+}
+
+.rating {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    margin: 0;
+    color: var(--muted);
+}
+
+.rating strong {
+    color: var(--wine);
+}
+
+.star {
+    color: var(--wine);
+}
+
+.overview-photo {
+    margin: 0;
+    border-radius: 8px;
+    overflow: hidden;
+    background: var(--sky-soft);
+    box-shadow: 10px 10px 0 var(--sky);
+}
+
+.overview-photo img {
+    width: 100%;
+    aspect-ratio: 4/3;
+    object-fit: cover;
+}
+
+.facts {
+    display: grid;
+    gap: 1rem;
+    border-top: 1px solid var(--line);
+    padding-top: 1.4rem;
+}
+
+.fact-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    align-items: end;
+}
+
+.fact-row.counter-row {
+    grid-template-columns: 1fr auto;
+    border-top: 1px solid var(--line);
+    padding-top: 1rem;
+}
+
+.fact {
+    margin: 0.35rem 0 0;
+    font-weight: 600;
+}
+
+.fact-light {
+    font-weight: 400;
+    font-size: 1.05rem;
+}
+
+.big-num {
+    font-family: var(--serif);
+    color: var(--wine);
+    font-size: 3.4rem;
+    line-height: 1;
+}
+
+.cta {
+    display: grid;
+    gap: 0.9rem;
+    align-content: start;
+}
+
+.cta p {
+    margin: 0;
+}
+
+/* ----- overview: about row (photo · reviews · contact) ----- */
+.about-grid {
+    display: grid;
+    gap: 2rem;
+    grid-template-columns: 1fr;
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--line);
+}
+
+.canteen-photo {
+    margin: 0;
+    border-radius: 8px;
+    overflow: hidden;
+}
+
+.canteen-photo img {
+    width: 100%;
+    aspect-ratio: 3/2;
+    object-fit: cover;
+}
+
+.reviews .h2,
+.contact .h2 {
+    margin: 0.3rem 0 1rem;
+}
+
+.review-details {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 0 1rem;
+}
+
+.review-details summary {
+    list-style: none;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 0;
+    cursor: pointer;
+    min-height: 48px;
+}
+
+.review-details summary::-webkit-details-marker {
+    display: none;
+}
+
+.avg {
+    font-family: var(--serif);
+    font-size: 1.8rem;
+    color: var(--wine);
+    font-weight: 400;
+}
+
+.avg small {
+    font-size: 0.9rem;
+    color: var(--muted);
+}
+
+.stars {
+    color: var(--wine);
+    letter-spacing: 0.1em;
+}
+
+.read {
+    font-size: 0.85rem;
+    color: var(--wine);
+    font-weight: 600;
+}
+
+.review {
+    border-top: 1px solid var(--line);
+    padding: 0.9rem 0;
+}
+
+.review p {
+    margin: 0;
+}
+
+.review-top {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 0.25rem !important;
+}
+
+.note {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin: 0.7rem 0 0;
+}
+
+.contact-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.contact-list li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+    flex-wrap: wrap;
+}
+
+.contact-list a {
+    color: var(--wine);
+    text-decoration: none;
+    font-weight: 500;
+    word-break: break-all;
+}
+
+/* ----- overview: the other stalls ----- */
+.more-shops {
+    margin-top: 2.5rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--line);
+}
+
+.shop-options {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    margin-top: 1rem;
+}
+
+/* the card is a link (real stall), styled exactly like shop2's dashed card */
+.shop-options > * {
+    background: var(--card);
+    border: 1px dashed var(--line-strong);
+    border-radius: 8px;
+    padding: 1rem 1.1rem;
+    display: grid;
+    gap: 0.3rem;
+    text-decoration: none;
+    color: inherit;
+}
+
+.shop-options > *:hover {
+    border-color: var(--wine);
+    background: var(--wine-soft);
+}
+
+.shop-options h3 {
+    font-size: 1.25rem;
+}
+
+.soon {
+    font-size: 0.8rem;
+    color: #27456f;
+    background: var(--sky-soft);
+    padding: 0.15rem 0.6rem;
+    border-radius: 999px;
+    justify-self: start;
+}
+
+.soon.is-closed {
+    background: var(--danger-soft, #fbe3e1);
+    color: var(--danger);
+}
+
+.preview-note {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin: 1.6rem 0 0;
+}
+
+/* overview: the wide CTA button */
+.btn-wide {
+    width: 100%;
+    justify-content: space-between;
+    padding-left: 1.1rem;
+    padding-right: 1.1rem;
 }
 
 /* ----- open / closed pill ----- */
@@ -499,11 +795,84 @@ main.container > .alert {
         width: 128px;
         height: 128px;
     }
+
+    /* overview: copy left, photo right, for both rows */
+    .overview-grid {
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 2rem 2.2rem;
+    }
+
+    .overview-photo {
+        grid-column: 2;
+        grid-row: 1;
+    }
+
+    .overview-photo img {
+        aspect-ratio: 1/1;
+    }
+
+    .facts,
+    .cta {
+        align-self: start;
+    }
+
+    .about-grid {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .canteen-photo {
+        grid-column: 1 / -1;
+    }
+
+    .canteen-photo img {
+        aspect-ratio: 21/9;
+    }
+
+    .shop-options {
+        grid-template-columns: 1fr 1fr;
+    }
 }
 
 @media (min-width: 1024px) {
     :root {
         --gutter: 40px;
+    }
+
+    .overview-grid {
+        padding-top: 3.2rem;
+        gap: 2.6rem 3.5rem;
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .overview-copy {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    .overview-photo {
+        grid-column: 2;
+        grid-row: 1;
+        box-shadow: 14px 14px 0 var(--sky);
+    }
+
+    .facts {
+        grid-column: 1;
+        grid-row: 2;
+    }
+
+    .cta {
+        grid-column: 2;
+        grid-row: 2;
+    }
+
+    .about-grid {
+        grid-template-columns: 1.1fr 1fr 1fr;
+        align-items: start;
+    }
+
+    .canteen-photo {
+        grid-column: 1 / -1;
     }
 }
 
@@ -515,14 +884,18 @@ main.container > .alert {
     }
 
     .shop-header-inner {
+        /* phones: the name stacks above the stall label, both right-aligned */
+        flex-direction: column;
         flex-wrap: wrap;
-        gap: 0.4rem;
+        align-items: flex-end;
+        justify-content: flex-end;
+        gap: 0.15rem;
         padding-top: 8px;
         padding-bottom: 12px;
     }
 
     .shop-where {
-        text-align: left;
+        text-align: right;
     }
 
     .item {
