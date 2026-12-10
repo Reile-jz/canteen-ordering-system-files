@@ -55,37 +55,30 @@ body{
 
 .navbar {
    width: 90%;
-   max-width: 1120px;
-   /* BUG FIX: the bar had a fixed height of 50px while its logo (250px),
-      its two-row menu and its Log-in/Cart buttons were all taller than that,
-      so everything spilled out of the rounded bar and overlapped the page.
-      The height now follows the content instead of clipping it. */
-   height: auto;
-   min-height: 68px;
-   margin: 20px auto 24px;      /* was margin-bottom:-30px, which pulled the hero under the bar */
-   padding: 6px 18px;
+   height: 50px;
+   margin: auto;
    display: flex;
    align-items: center;
-   /* BUG FIX: "position: center" is not a valid value (played no role before) */
-   position: relative;
+   position: center;
+   top: 0;
+   left: 0;
    z-index: 1000;
     background: rgba(255, 255, 255, 0.60);
    backdrop-filter: blur(15px);
-   -webkit-backdrop-filter: blur(15px);
+   -webkit-backdrop-filter: blur(10px);
    border: 3px solid #fff7e6;
    border-radius: 50px;
-   box-shadow: 0 6px 20px rgba(147, 4, 0, 0.08);
+   margin-top: 20px;
+   margin-bottom: -30px;
 }
-/* BUG FIX: the logo was forced to 320x250, which distorted it and made it
-   3-5x taller than the navbar. Same visual size as the shop2 navbar now. */
 .logo{
-   /* square 500x500 source: height drives both axes, so it stays undistorted */
-   height: 60px;
-   width: auto;
-   max-width: 160px;
-   object-fit: contain;
-   flex: none;
+   height: 250px;
+   width: 320px;
    cursor: pointer;
+   margin-left: 5px;
+    margin-top: 15px;
+    margin-bottom: 10px;
+
 }
 
 nav{
@@ -115,12 +108,15 @@ nav ul li{
    Log-in / Cart buttons, which use the same anchor selector */
 nav ul li a:not(.login-btn):not(.cart-btn){
     display: inline-block;
-    padding: .5rem .8rem;
+    /* tightened so all five links plus Log-in/Cart stay on ONE row inside the
+       50px bar; only the padding/type got smaller, the words are unchanged */
+    padding: .45rem .65rem;
     border-radius: 999px;
     border-bottom: 2px solid transparent;
     text-decoration: none;
     color: #69a0e8;
-    font-size: .95rem;
+    font-size: .9rem;
+    line-height: 1.2;
     font-weight: 500;
     font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
     white-space: nowrap;
@@ -140,6 +136,22 @@ nav ul li a:not(.login-btn):not(.cart-btn):hover {
     font-weight: 700;
     border-bottom: 2px solid #930400;
     padding-bottom: .4rem;
+}
+
+/* BUG FIX (narrow screens only): the bar keeps its original 50px height and
+   320px logo, so the links need a little less padding to stay on one row.
+   Only spacing changes here — the words and the bar itself are untouched. */
+@media (max-width: 1000px){
+    nav ul li a:not(.login-btn):not(.cart-btn){ padding: .45rem .5rem; }
+    .navbar .login-btn{ padding: 7px 10px; }
+    .navbar .cart-btn{ padding: 5px 8px; }
+}
+/* below ~950px the same 320px logo + 7 items cannot share one 50px row, so the
+   link type steps down slightly instead of wrapping outside the bar */
+@media (max-width: 950px){
+    nav ul li a:not(.login-btn):not(.cart-btn){ padding: .35rem .3rem; font-size: .78rem; }
+    .navbar .login-btn{ padding: 7px 7px; font-size: .85rem; }
+    .navbar .cart-btn{ padding: 5px 7px; font-size: .85rem; }
 }
 
 
@@ -274,14 +286,20 @@ nav ul li a:not(.login-btn):not(.cart-btn):hover {
    Log-in button inside the modal keeps its original spacing.
    -------------------------------------------------------------------------- */
 .navbar .login-btn{
-    margin: 0 0 0 8px;
+    /* tighter padding so the button fits the bar's height and width; the label
+       text itself is untouched */
+    padding: 8px 12px;
+    margin: 0 0 0 6px;
+    line-height: 1.2;
     white-space: nowrap;
 }
 .navbar .cart-btn{
     display: inline-flex;
     align-items: center;
     gap: 4px;
-    margin: 0 0 0 4px;
+    padding: 5px 10px;
+    margin: 0;
+    line-height: 1.2;
     white-space: nowrap;
 }
 

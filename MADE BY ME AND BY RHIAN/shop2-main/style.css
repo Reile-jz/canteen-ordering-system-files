@@ -73,10 +73,9 @@ h3{font-family:var(--serif);font-weight:400;margin:0}
 /* logo link (platform brand) */
 .brand{display:inline-flex;align-items:center;flex:none;text-decoration:none;color:var(--wine)}
 .logo{
-  /* same visual size as the unified Home navbar (60px tall) so the platform
-     logo is clearly readable instead of a tiny mark. Square 500x500 source,
-     so the height sets both axes and the mark is not stretched. */
-  height:60px;width:auto;max-width:160px;
+  /* same size as the original unified Home logo (320x250). object-fit keeps
+     the square 500x500 source undistorted inside that box. */
+  height:250px;width:320px;max-width:none;
   object-fit:contain;border-radius:8px;
   display:block;
 }
@@ -323,10 +322,16 @@ input[aria-invalid="true"]{border-color:var(--danger)}
   .endd hr{margin:28px auto 14px}
 }
 
+/* On tablets/phones the full 320x250 logo would squeeze the order tabs into
+   nothing, so it scales down there only. Desktop keeps the original size. */
+@media (max-width:1023px){
+  .logo{height:130px;width:auto;max-width:180px}
+}
+
 /* keep the navbar readable on small phones: the tag is decorative */
 @media (max-width:520px){
+  .logo{height:84px;width:auto;max-width:110px}
   .platform-tag{display:none}
-  .logo{height:46px}
   .tabs a{padding:.45rem .5rem;font-size:.88rem}
 }
 
