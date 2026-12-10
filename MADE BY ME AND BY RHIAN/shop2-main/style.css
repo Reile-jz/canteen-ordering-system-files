@@ -217,13 +217,41 @@ nav ul li a:not(.login-btn):not(.cart-btn)[aria-current="page"]{
 /* the number that script.js writes into [data-cart-count] */
 .cart-count{font-size:.85em}
 
-/* ----- Shop header ----- */
+/* ----- Shop header -----
+   The 250px logo hangs ~100px below the 50px navbar. Pushing the shop name
+   down far enough to clear it left a big empty gap under the bar, so the name
+   is placed BESIDE the logo instead. How much room that needs depends on how
+   wide the bar is compared to the content column, hence the three ranges. */
 .shop-header{
   border-bottom:1px solid var(--line);
-  /* clears the logo that overflows the 50px navbar (see .navbar above) */
-  padding-top:110px;
+  padding-top:8px;
 }
 .shop-header-inner{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-top:22px;padding-bottom:22px}
+
+/* tablets: logo is 130px, so it hangs ~40px under the bar */
+@media (min-width:601px) and (max-width:1023px){
+  .shop-header{padding-top:0}
+  .shop-header-inner{
+    /* logo (130px) + its left margin + breathing room */
+    padding-left:200px;
+    padding-top:6px;padding-bottom:6px;
+    min-height:80px;
+  }
+}
+
+/* desktop: the 320x250 logo hangs ~100px below the bar and overlaps the left
+   of the content column on most widths. The padding below keeps the shop name
+   just to the right of the logo: the bar is always 90% of the window, so the
+   logo's right edge sits at "5vw + 328px", and the clamp follows the content
+   column as it centres above 1135px. max(--gutter) keeps the name on the
+   column once the logo clears it completely (very wide windows). */
+@media (min-width:1024px){
+  .shop-header{padding-top:0}
+  .shop-header-inner{
+    padding-left:max(var(--gutter), clamp(0px, 919px - 45vw, 403px));
+    min-height:104px;
+  }
+}
 .shop-name{font-family:var(--serif);color:var(--wine);font-size:clamp(1.7rem,5.5vw,2.4rem);text-decoration:none;line-height:1}
 .shop-where{margin:0;text-align:right;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.5}
 .shop-where strong{display:block;color:var(--ink);font-weight:500;font-size:.85rem}
@@ -474,10 +502,10 @@ input[aria-invalid="true"]{border-color:var(--danger)}
 }
 
 /* On tablets/phones the full 320x250 logo would swallow the bar, so it scales
-   down there only. Desktop keeps the original unified size. */
+   down there only. Desktop keeps the original unified size.
+   (the header spacing for this range is set in the .shop-header block above) */
 @media (max-width:1023px){
   .logo{height:130px;width:auto;max-width:180px}
-  .shop-header{padding-top:55px}
 }
 
 /* small phones: the 320x250 logo + 5 items cannot share one 50px row, so the
@@ -488,7 +516,6 @@ input[aria-invalid="true"]{border-color:var(--danger)}
   .navbar nav{flex:1 1 100%;text-align:center}
   .navbar nav ul{justify-content:center}
   nav ul li a:not(.login-btn):not(.cart-btn){padding:.35rem .45rem;font-size:.82rem}
-  .shop-header{padding-top:8px}
 }
 /* tiny phones: a little less padding so all five items share ONE row */
 @media (max-width:430px){
