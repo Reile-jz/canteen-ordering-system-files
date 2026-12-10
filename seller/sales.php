@@ -73,7 +73,8 @@ $page_title = "Sales Analytics - " . $_SESSION['shop_name'];
 include '../includes/navbar.php';
 ?>
 
-<h1 style="margin-bottom:14px;"><?= htmlspecialchars($_SESSION['shop_name']) ?> - Sales Report</h1>
+<!-- white text for readability over the photo background -->
+<h1 style="margin-bottom:14px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.45);"><?= htmlspecialchars($_SESSION['shop_name']) ?> - Sales Report</h1>
 
 <!-- Date Filter Bar -->
 <div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; padding:14px 18px;">

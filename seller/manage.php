@@ -18,8 +18,9 @@ mysqli_stmt_execute($stmt);
 $itemsRes = mysqli_stmt_get_result($stmt);
 ?>
 
-<h1 style="margin-bottom:6px;"><?= htmlspecialchars($_SESSION['shop_name']) ?> - Manage Menu & Stock</h1>
-<p style="color:var(--muted); margin-bottom:20px;">Isang page na lang para sa pagdagdag ng dish, availability toggle, at stock count.</p>
+<!-- white text for readability over the photo background -->
+<h1 style="margin-bottom:6px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.45);"><?= htmlspecialchars($_SESSION['shop_name']) ?> - Manage Menu & Stock</h1>
+<p style="color: rgba(255,255,255,0.92); text-shadow: 0 1px 6px rgba(0,0,0,0.45); margin-bottom:20px;">Isang page na lang para sa pagdagdag ng dish, availability toggle, at stock count.</p>
 
 <!-- Add New Dish -->
 <div class="card" style="margin-bottom:24px;">

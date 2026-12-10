@@ -32,7 +32,8 @@ $nav_contact_href = $nav_is_home ? '#contact' : BASE_URL . 'index.php#contact';
    before including this file.
    --------------------------------------------------------------- */
 $nav_is_shop = (($nav_context ?? '') === 'shop');
-$nav_hero = $nav_is_home || $nav_is_shop;
+/* keep the 320x250 hero logo on every page (Home, Shop, Buyer, Seller) */
+$nav_hero = true;
 /* resolve active shop id for shop-context links (Overview / Menu / Checkout) */
 $nav_shop_id = (int) ($nav_shop_id ?? $_GET['shop_id'] ?? $_SESSION['cart_shop_id'] ?? 1);
 /* flag so checkout.php and shop_menu.php share the exact same shop navbar */

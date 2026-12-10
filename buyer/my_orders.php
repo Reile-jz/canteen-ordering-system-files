@@ -24,7 +24,8 @@ mysqli_stmt_execute($stmt);
 $ordersRes = mysqli_stmt_get_result($stmt);
 ?>
 
-<h1 style="margin-bottom:20px;">My Orders</h1>
+<!-- white text for readability over the photo background -->
+<h1 style="margin-bottom:20px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.45);">My Orders</h1>
 
 <div id="ordersContainer">
     <?php if (mysqli_num_rows($ordersRes) === 0): ?>

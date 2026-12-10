@@ -32,8 +32,9 @@ $statuses = ['All', 'Pending', 'Preparing', 'Ready', 'Completed', 'Cancelled'];
 
 <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
     <div>
-        <h1><?= htmlspecialchars($shop['shop_name']) ?> - Orders</h1>
-        <p style="color: var(--muted); font-size:0.9rem;">Kusang nag-aupdate ito every 5 seconds kapag may bagong order.</p>
+        <!-- white text for readability over the photo background -->
+        <h1 style="color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.45);"><?= htmlspecialchars($shop['shop_name']) ?> - Orders</h1>
+        <p style="color: rgba(255,255,255,0.92); text-shadow: 0 1px 6px rgba(0,0,0,0.45); font-size:0.9rem;">Kusang nag-aupdate ito every 5 seconds kapag may bagong order.</p>
     </div>
 
     <form action="<?= BASE_URL ?>actions/seller_process.php" method="POST">

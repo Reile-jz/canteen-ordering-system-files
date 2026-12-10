@@ -1250,3 +1250,8 @@ main.container{
    gap: 12px;
    align-items: flex-end;
 }
+
+/* reset .btn hero margin inside the shared auth modal so buttons fit cleanly */
+.modal-box .btn{
+   margin: 0;
+}

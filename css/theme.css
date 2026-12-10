@@ -72,6 +72,9 @@ a {
 }
 
 .container {
+    /* sit above the transparent lower overflow of the 250px logo */
+    position: relative;
+    z-index: 1001;
     width: 100%;
     max-width: 1120px;
     margin: 0 auto;
@@ -593,6 +596,11 @@ th {
     box-shadow: 0 20px 40px rgba(0, 0, 0, 0.2);
     max-height: 90vh;
     overflow-y: auto;
+}
+
+/* prevent page-level .btn margins from overflowing inside the auth modal */
+.modal-box .btn {
+    margin: 0;
 }
 
 /* Footer — same 3-column component as the unified Home / shop2 build
