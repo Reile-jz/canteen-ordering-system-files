@@ -1290,6 +1290,11 @@ main.container{
       padding: 40px 24px;
       min-height: auto;
    }
+   .sb h2{
+      font-size: clamp(2rem, 7vw, 3.4rem);
+      line-height: 1.08;
+      margin: 0.2em 0 0.35em;
+   }
    .sb p{
       width: 100%;
       max-width: 600px;

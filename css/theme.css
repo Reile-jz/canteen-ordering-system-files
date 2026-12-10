@@ -352,12 +352,21 @@ a {
         box-sizing: border-box;
     }
 
+    /* keep logo row fixed height while letting padded PNG artwork scale proportionately */
+    .navbar > a {
+        height: 46px;
+        display: flex;
+        align-items: center;
+        overflow: visible;
+        flex: none;
+    }
+
     .navbar .logo,
     .navbar-hero .logo {
-        height: 52px;
+        height: 175px;
         width: auto;
-        max-width: 110px;
-        margin: 2px 0;
+        max-width: none;
+        margin: 0 0 0 -16px;
     }
 
     /* 44x44 accessible hamburger touch target */
@@ -699,17 +708,36 @@ th {
 }
 
 @media (max-width: 900px) {
+    /* compact mobile/tablet footer without affecting desktop */
     .endd {
-        padding: 32px 20px 16px;
+        padding: 20px 16px 12px;
     }
 
     .endd-container {
         grid-template-columns: 1fr;
-        gap: 26px;
+        gap: 14px;
+    }
+
+    .endd-section h3 {
+        margin: 0 0 6px;
+        font-size: 0.92rem;
+    }
+
+    .endd-section p,
+    .endd-section a {
+        font-size: 13px;
+        line-height: 1.45;
+        margin-bottom: 4px;
+        padding: 1px 0;
     }
 
     .endd hr {
-        margin: 24px auto 12px;
+        margin: 14px auto 10px;
+    }
+
+    .copyright {
+        font-size: 12px;
+        padding-bottom: 2px;
     }
 }
 
@@ -721,12 +749,13 @@ th {
         padding: 16px 14px;
     }
 
+    /* non-important fallback so page-level clamp() headings keep their proportions */
     h1 {
-        font-size: 1.5rem !important;
+        font-size: 1.5rem;
     }
 
     h2 {
-        font-size: 1.25rem !important;
+        font-size: 1.25rem;
     }
 
     /* comfortable 44px tap targets on mobile */
