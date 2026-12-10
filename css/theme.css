@@ -383,20 +383,55 @@ a {
         color: var(--wine);
         font-size: 1.1rem;
         cursor: pointer;
+        transition: background-color 0.2s ease, color 0.2s ease, transform 0.2s ease;
+    }
+
+    /* highlight hamburger button while menu drawer is open */
+    .nav-toggle[aria-expanded="true"] {
+        background: var(--wine);
+        color: var(--milk);
     }
 
     .navbar nav {
-        display: none;
+        display: block;
         flex: 1 1 100%;
         width: 100%;
         text-align: left;
-        padding: 10px 4px 8px;
-        margin-top: 6px;
-        border-top: 1px solid var(--border);
+        /* smooth accordion dropdown animation */
+        max-height: 0;
+        opacity: 0;
+        overflow: hidden;
+        padding: 0 4px;
+        margin-top: 0;
+        border-top: 1px solid transparent;
+        transform: translateY(-6px);
+        visibility: hidden;
+        pointer-events: none;
+        transition: max-height 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 0.24s ease,
+                    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+                    padding 0.28s ease,
+                    margin-top 0.28s ease,
+                    border-color 0.24s ease,
+                    visibility 0s linear 0.32s;
     }
 
     .navbar nav.is-open {
-        display: block;
+        max-height: 460px;
+        opacity: 1;
+        padding: 10px 4px 8px;
+        margin-top: 6px;
+        border-top-color: var(--border);
+        transform: translateY(0);
+        visibility: visible;
+        pointer-events: auto;
+        transition: max-height 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+                    opacity 0.28s ease,
+                    transform 0.32s cubic-bezier(0.22, 1, 0.36, 1),
+                    padding 0.28s ease,
+                    margin-top 0.28s ease,
+                    border-color 0.24s ease,
+                    visibility 0s linear 0s;
     }
 
     .navbar nav ul {
