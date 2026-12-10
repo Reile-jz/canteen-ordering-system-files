@@ -1,0 +1,540 @@
+/* ==========================================================================
+   SHOP MENU — the shop2 front-end design (MADE BY ME AND BY RHIAN/shop2-main)
+   applied to the real buyer/shop_menu.php page.
+
+   Loaded only by buyer/shop_menu.php ($extra_css). Contains only the parts of
+   shop2-main/style.css that this page actually uses: the shop header, the
+   page heading, the category chips and the menu list.
+
+   NOT copied (no PHP equivalent on this page): overview, reviews, cart,
+   checkout, order status, modals. Those keep the PHP design in theme.css.
+   ========================================================================== */
+
+:root {
+    /* shop2 layout tokens (theme.css already carries the palette) */
+    --mono: 'IBM Plex Mono', ui-monospace, Menlo, monospace;
+    --gutter: 20px;
+    --max: 1120px;
+    --card: #fffbf2;
+    --line: var(--border);
+    --line-strong: #d2bd98;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+/* includes/navbar.php wraps the page in <main class="container">. The shop2
+   layout is full-bleed with its own .wrap gutters, so the wrapper's max-width
+   and padding are dropped here (the flex:1 that keeps the footer down stays). */
+main.container {
+    width: 100%;
+    max-width: none;
+    padding: 0;
+}
+
+/* the session alerts printed by includes/navbar.php keep a normal gutter */
+main.container > .alert {
+    margin: 0 var(--gutter) 18px;
+}
+
+/* ----- layout helpers ----- */
+.wrap {
+    width: 100%;
+    max-width: var(--max);
+    margin: 0 auto;
+    padding-left: var(--gutter);
+    padding-right: var(--gutter);
+}
+
+.mono {
+    font-family: var(--mono);
+}
+
+.muted {
+    color: var(--muted);
+}
+
+.center {
+    text-align: center;
+}
+
+.tiny {
+    font-size: 0.78rem;
+}
+
+.sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+
+/* ----- type (shop2 scale) ----- */
+.display {
+    font-family: var(--serif);
+    font-weight: 400;
+    color: var(--wine);
+    font-size: clamp(2.4rem, 8vw, 4.2rem);
+    line-height: 1.04;
+    margin: 0.2em 0 0.35em;
+    letter-spacing: -0.01em;
+}
+
+.display.small {
+    font-size: clamp(1.9rem, 6vw, 2.8rem);
+}
+
+.h2 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.6rem;
+    line-height: 1.15;
+    margin: 0;
+    color: var(--text);
+}
+
+.lead {
+    color: var(--muted);
+    font-size: 1.02rem;
+    max-width: 36rem;
+    margin: 0 0 1rem;
+}
+
+.eyebrow,
+.label {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    margin: 0;
+}
+
+.eyebrow {
+    color: var(--wine);
+}
+
+.label {
+    color: var(--muted);
+}
+
+/* ----- shop header -----
+   The 250px logo hangs ~100px below the 50px navbar, so the shop name sits
+   BESIDE it instead of under it (same solution as the shop2 build). */
+.shop-header {
+    border-bottom: 1px solid var(--line);
+    padding-top: 8px;
+}
+
+.shop-header-inner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding-top: 22px;
+    padding-bottom: 22px;
+}
+
+.shop-name {
+    font-family: var(--serif);
+    color: var(--wine);
+    font-size: clamp(1.7rem, 5.5vw, 2.4rem);
+    text-decoration: none;
+    line-height: 1;
+}
+
+.shop-where {
+    margin: 0;
+    text-align: right;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    line-height: 1.5;
+}
+
+.shop-where strong {
+    display: block;
+    color: var(--text);
+    font-weight: 500;
+    font-size: 0.85rem;
+}
+
+/* tablets: the logo is 130px, so it hangs ~40px under the bar */
+@media (min-width: 601px) and (max-width: 1023px) {
+    .shop-header {
+        padding-top: 0;
+    }
+
+    .shop-header-inner {
+        padding-left: 200px;
+        padding-top: 6px;
+        padding-bottom: 6px;
+        min-height: 80px;
+    }
+}
+
+/* desktop: keep the name just to the right of the 320x250 logo */
+@media (min-width: 1024px) {
+    .shop-header {
+        padding-top: 0;
+    }
+
+    .shop-header-inner {
+        padding-left: max(var(--gutter), clamp(0px, 919px - 45vw, 403px));
+        padding-top: 30px;
+        padding-bottom: 30px;
+        min-height: 104px;
+    }
+}
+
+/* ----- page heading ----- */
+.page-head {
+    padding-top: 2rem;
+}
+
+@media (min-width: 1024px) {
+    .page-head {
+        padding-top: 3rem;
+    }
+}
+
+.head-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+}
+
+/* ----- open / closed pill ----- */
+.open-pill {
+    white-space: nowrap;
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    background: var(--sky-soft);
+    color: #27456f;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.3rem 0.7rem;
+    border-radius: 999px;
+    border: 1px solid var(--sky);
+}
+
+.open-pill .dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--success);
+}
+
+.open-pill.is-closed .dot {
+    background: var(--danger);
+}
+
+/* ----- category chips -----
+   Same look as shop2's .jump menu nav; here they are the real server-side
+   category filter links, so the active one is the selected category. */
+.jump {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    border-bottom: 1px solid var(--line);
+    margin-top: 1.4rem;
+    padding-bottom: 0;
+}
+
+.jump a {
+    padding: 0.6rem 0.9rem;
+    text-decoration: none;
+    color: var(--muted);
+    font-weight: 500;
+    font-size: 0.92rem;
+    border: 1px solid transparent;
+    border-bottom: 2px solid transparent;
+    border-radius: 999px 999px 0 0;
+    margin-bottom: -1px;
+}
+
+.jump a:hover {
+    color: var(--wine);
+    background: var(--wine-soft);
+}
+
+.jump a.is-active {
+    color: var(--wine);
+    font-weight: 700;
+    border-bottom-color: var(--wine);
+    background: var(--wine-soft);
+}
+
+/* ----- menu list ----- */
+.menu-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 2rem;
+    padding-top: 1.6rem;
+}
+
+.section-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 1rem;
+    margin-bottom: 0.8rem;
+}
+
+.menu-section {
+    scroll-margin-top: 70px;
+}
+
+.section-count {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.09em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+/* one menu row: photo · text · footer (shop2's .item) */
+.item {
+    display: grid;
+    grid-template-columns: 104px 1fr;
+    grid-template-areas: "img body" "foot foot";
+    gap: 0.8rem 1rem;
+    padding: 1.2rem 0;
+    border-top: 1px solid var(--line);
+}
+
+.item-img {
+    grid-area: img;
+    width: 104px;
+    height: 104px;
+    object-fit: cover;
+    border-radius: 6px;
+}
+
+.item-body {
+    grid-area: body;
+    min-width: 0;
+}
+
+.item-body h3 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 1.3rem;
+    line-height: 1.15;
+    margin: 0;
+    color: var(--text);
+}
+
+.desc {
+    margin: 0.3rem 0 0.5rem;
+    color: var(--muted);
+    font-size: 0.92rem;
+}
+
+.price {
+    margin: 0.4rem 0 0;
+    color: var(--wine);
+    font-weight: 700;
+}
+
+.tags {
+    list-style: none;
+    margin: 0 0 0.2rem;
+    padding: 0;
+    display: flex;
+    gap: 0.4rem;
+    flex-wrap: wrap;
+}
+
+.tag {
+    font-size: 0.7rem;
+    font-weight: 600;
+    padding: 0.12rem 0.55rem;
+    border-radius: 999px;
+    background: var(--sky-soft);
+    color: #27456f;
+    border: 1px solid var(--sky);
+}
+
+.tag-best {
+    background: var(--wine);
+    color: var(--milk);
+    border-color: var(--wine);
+}
+
+.item-foot {
+    grid-area: foot;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+}
+
+.meta {
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin: 0;
+}
+
+.control {
+    display: flex;
+    justify-content: flex-end;
+}
+
+/* the real add-to-cart POST form */
+.add-form {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+}
+
+.qty-input {
+    width: 84px;
+    min-height: 44px;
+    padding: 0.5rem;
+    text-align: center;
+    font-family: var(--sans);
+    font-size: 16px;
+    color: var(--text);
+    background: var(--card);
+    border: 1.5px solid var(--line-strong);
+    border-radius: 6px;
+}
+
+.item.is-sold-out .item-img {
+    filter: grayscale(0.8);
+    opacity: 0.7;
+}
+
+/* ----- buttons (shop2 style, this page only) -----
+   Same shapes as shop2-main: 6px radius, 48px tall, wine fill.
+   theme.css keeps its pill buttons for every other page. */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    min-height: 48px;
+    padding: 0.75rem 1.2rem;
+    border-radius: 6px;
+    border: 1.5px solid transparent;
+    font-family: var(--sans);
+    font-size: 0.95rem;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: background 0.15s, color 0.15s, transform 0.05s;
+}
+
+.btn:active {
+    transform: translateY(1px);
+}
+
+.btn-primary {
+    background: var(--wine);
+    color: var(--milk);
+    box-shadow: none;
+}
+
+.btn-primary:hover {
+    background: var(--wine-dark);
+    transform: none;
+    box-shadow: none;
+}
+
+.btn-outline {
+    background: transparent;
+    border-color: var(--line-strong);
+    color: var(--muted);
+}
+
+.btn-outline:hover {
+    background: var(--wine-soft);
+    border-color: var(--wine);
+    color: var(--wine);
+}
+
+.btn:disabled {
+    border-color: var(--line-strong);
+    color: var(--muted);
+    cursor: not-allowed;
+    background: var(--milk-deep);
+}
+
+.btn-sm {
+    min-height: 38px;
+    padding: 0.4rem 0.9rem;
+    font-size: 0.85rem;
+}
+
+/* ----- footer note ----- */
+.allergy {
+    margin: 2rem 0 0;
+    padding-top: 1rem;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
+    font-size: 0.88rem;
+}
+
+/* ----- tablet / desktop spacing ----- */
+@media (min-width: 720px) {
+    :root {
+        --gutter: 32px;
+    }
+
+    .item {
+        grid-template-columns: 128px 1fr;
+    }
+
+    .item-img {
+        width: 128px;
+        height: 128px;
+    }
+}
+
+@media (min-width: 1024px) {
+    :root {
+        --gutter: 40px;
+    }
+}
+
+/* the unified/shop2 bar grows on phones, so the menu page needs a little more
+   room under it than the desktop layout does */
+@media (max-width: 600px) {
+    .shop-header {
+        padding-top: 12px;
+    }
+
+    .shop-header-inner {
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        padding-top: 8px;
+        padding-bottom: 12px;
+    }
+
+    .shop-where {
+        text-align: left;
+    }
+
+    .item {
+        grid-template-columns: 84px 1fr;
+    }
+
+    .item-img {
+        width: 84px;
+        height: 84px;
+    }
+
+    .item-foot {
+        gap: 0.6rem;
+    }
+}

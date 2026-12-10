@@ -79,122 +79,316 @@ a {
     flex: 1;
 }
 
-/* Navbar — same floating pill as the unified Home / shop2 build:
-   translucent white bar, cream border, logo on the left, pill links. */
-.navbar {
-    position: sticky;
-    top: 12px;
-    z-index: 100;
-    width: calc(100% - 40px);
-    max-width: 1120px;
-    margin: 16px auto 0;
-    background: rgba(255, 255, 255, 0.72);
-    backdrop-filter: blur(15px);
-    -webkit-backdrop-filter: blur(15px);
-    border: 3px solid var(--milk);
-    border-radius: 50px;
-    box-shadow: 0 6px 20px rgba(147, 4, 0, 0.08);
-}
+/* ==========================================================================
+   NAVBAR — the unified Home bar, shared by every page.
+   Markup (includes/navbar.php): .navbar > img.logo + nav > ul > li > a,
+   plus the Log-in pill and the icon-only cart at the far right.
+   Taken from MADE BY ME AND BY RHIAN/unified/css/style.css §2 and
+   shop2-main/style.css so all three builds use one bar.
 
-.nav-inner {
-    width: 100%;
-    margin: 0 auto;
-    padding: 7px 16px;
+   Two logo scales:
+     .navbar               compact bar (52px logo) for the working pages
+                           (cart, checkout, my orders, seller)
+     .navbar.navbar-hero   the original unified / shop2 bar: 50px tall with
+                           the 320x250 logo, used on index.php and the shop menu
+   ========================================================================== */
+
+.navbar {
+    width: 90%;
+    /* auto height: the compact 52px logo needs a slightly taller bar */
+    min-height: 50px;
+    margin: 20px auto 0;
+    padding: 7px 12px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
+    z-index: 1000;
+    background: rgba(255, 255, 255, 0.60);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 3px solid var(--milk);
+    border-radius: 50px;
 }
 
-/* brand = the platform logo (square 500x500 source, so it stays undistorted) */
-.brand {
-    display: inline-flex;
-    align-items: center;
-    flex: none;
-}
-
-.brand .logo {
+/* compact logo used by the working pages */
+.navbar .logo {
     height: 52px;
     width: 52px;
     object-fit: contain;
     border-radius: 8px;
     display: block;
-}
-
-.brand span {
-    color: var(--sky);
-}
-
-.nav-toggle {
-    display: none;
-    background: transparent;
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 6px 12px;
-    font-size: 1.2rem;
+    flex: none;
     cursor: pointer;
-    color: var(--text);
 }
 
-.nav-links {
+.navbar nav {
+    flex: 1;
+    text-align: right;
+    min-width: 0;
+}
+
+/* one single row, aligned right */
+.navbar nav ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+
+.navbar nav ul li {
+    display: inline-block;
+    list-style: none;
+    padding: 0;
+    position: relative;
+}
+
+/* regular page links only: :not() keeps these rules from overriding the styled
+   Log-in / Cart pills, which use the same anchor selector */
+.navbar nav ul li a:not(.login-btn):not(.cart-btn) {
+    display: inline-block;
+    padding: 0.45rem 0.65rem;
+    border-radius: 999px;
+    border-bottom: 2px solid transparent;
+    text-decoration: none;
+    color: var(--sky);
+    font-size: 0.9rem;
+    line-height: 1.2;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 0.25s ease, background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.navbar nav ul li a:not(.login-btn):not(.cart-btn):hover {
+    color: var(--wine);
+    font-weight: 700;
+    background: var(--wine-soft);
+}
+
+/* current page / current view: red text + underline */
+.navbar nav a.active,
+.navbar nav a[aria-current="page"] {
+    color: var(--wine);
+    font-weight: 700;
+    border-bottom: 2px solid var(--wine);
+    padding-bottom: 0.4rem;
+}
+
+/* ---------- Log-in / account pill ---------- */
+.login-btn {
+    position: relative;
+    overflow: hidden;
     display: flex;
     align-items: center;
     gap: 4px;
-    flex-wrap: wrap;
+    background: linear-gradient(135deg, #a50a04 0%, #930400 60%, #7c0300 100%);
+    color: #fff;
+    padding: 8px 12px;
+    margin: 0 0 0 6px;
+    border-radius: 25px;
+    text-decoration: none;
+    line-height: 1.2;
+    white-space: nowrap;
+    box-shadow: 0 3px 10px rgba(147, 4, 0, 0.25), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    transition: transform 0.25s cubic-bezier(.2, .8, .3, 1), box-shadow 0.25s ease,
+        background 0.25s ease, color 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
 }
 
-/* nav links are pills, like the unified bar */
-.nav-links a {
-    font-size: 0.9rem;
-    font-weight: 500;
+.login-btn::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.30) 50%, transparent 65%);
+    transform: translateX(-120%);
+    transition: transform 0.55s ease;
+    pointer-events: none;
+}
+
+.login-btn:hover {
+    background: linear-gradient(135deg, #b40d05 0%, #a30602 60%, #8a0300 100%);
+    color: #fff;
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(147, 4, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.login-btn:hover::after {
+    transform: translateX(120%);
+}
+
+.login-btn:active {
+    background: #5C4033;
+    color: var(--milk);
+    transform: translateY(0) scale(0.97);
+    box-shadow: 0 2px 6px rgba(92, 64, 51, 0.45), inset 0 2px 6px rgba(0, 0, 0, 0.18);
+    transition-duration: 0.08s;
+}
+
+/* ---------- Cart: icon + count only, no "Cart" word ---------- */
+.cart-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    text-decoration: none;
     color: var(--sky);
-    padding: 0.45rem 0.7rem;
-    border-radius: 999px;
-    transition: color 0.25s ease, background-color 0.25s ease;
-}
-
-.nav-links a:hover {
-    color: var(--wine);
-    font-weight: 700;
-    background: var(--wine-soft);
-}
-
-/* the seller's bar reuses .btn.btn-outline.btn-sm for its links; inside the
-   navbar those become the same blue pills instead of bordered buttons */
-.navbar .btn-outline.btn-sm {
     background: transparent;
-    border-color: transparent;
-    color: var(--sky);
-    padding: 0.45rem 0.7rem;
-    font-size: 0.9rem;
-    font-weight: 500;
-    border-radius: 999px;
+    padding: 5px 10px;
+    margin: 0;
+    border-radius: 25px;
+    line-height: 1.2;
+    white-space: nowrap;
+    border: 2px solid var(--wine);
+    transition: transform 0.25s cubic-bezier(.2, .8, .3, 1), box-shadow 0.25s ease,
+        background-color 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+    -webkit-tap-highlight-color: transparent;
 }
 
-.navbar .btn-outline.btn-sm:hover {
-    background: var(--wine-soft);
-    border-color: transparent;
-    color: var(--wine);
-    font-weight: 700;
+.cart-btn:hover {
+    background: var(--wine);
+    color: var(--milk);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 18px rgba(147, 4, 0, 0.28);
 }
 
-/* small phones: tighten the bar so the links still share one row when they can,
-   and let them wrap inside the pill when they cannot */
+.cart-btn:active {
+    background: #5C4033;
+    border-color: #5C4033;
+    color: var(--milk);
+    transform: translateY(0) scale(0.97);
+    box-shadow: none;
+    transition-duration: 0.08s;
+}
+
+.cart-btn[aria-current="page"] {
+    background: var(--wine);
+    border-color: var(--wine);
+    color: var(--milk);
+}
+
+.cart-count {
+    font-size: 0.85em;
+}
+
+/* ---------- Hero scale: the original unified / shop2 bar ----------
+   50px tall with the 320x250 logo, which hangs ~100px below the bar exactly
+   like the unified page. index.php and the shop menu use this one. */
+.navbar-hero {
+    box-sizing: content-box;
+    height: 50px;
+    padding: 0;
+}
+
+.navbar-hero .logo {
+    height: 250px;
+    width: 320px;
+    object-fit: contain;
+    border-radius: 0;
+    margin-left: 5px;
+    margin-top: 15px;
+    margin-bottom: 10px;
+}
+
+/* tablets: the 250px logo would swallow the bar, so it scales down */
+@media (max-width: 1023px) {
+    .navbar-hero .logo {
+        height: 130px;
+        width: auto;
+        max-width: 180px;
+    }
+}
+
+/* narrow screens: less padding so the links stay inside the bar */
+@media (max-width: 1000px) {
+    .navbar nav ul li a:not(.login-btn):not(.cart-btn) {
+        padding: 0.45rem 0.5rem;
+    }
+
+    .navbar .login-btn {
+        padding: 7px 10px;
+    }
+
+    .navbar .cart-btn {
+        padding: 5px 8px;
+    }
+}
+
+@media (max-width: 950px) {
+    .navbar nav ul li a:not(.login-btn):not(.cart-btn) {
+        padding: 0.35rem 0.3rem;
+        font-size: 0.78rem;
+    }
+
+    .navbar .login-btn {
+        padding: 7px 7px;
+        font-size: 0.85rem;
+    }
+
+    .navbar .cart-btn {
+        padding: 5px 7px;
+        font-size: 0.85rem;
+    }
+}
+
+/* small phones: the bar becomes two rows so nothing spills out of the pill */
 @media (max-width: 600px) {
-    .nav-inner {
-        gap: 6px;
-        padding: 6px 10px;
-    }
-
     .navbar {
-        width: calc(100% - 24px);
-        top: 8px;
+        width: calc(100% - 20px);
+        min-height: 50px;
+        flex-wrap: wrap;
+        padding: 2px 0;
+        box-sizing: border-box;
     }
 
-    .navbar .btn-outline.btn-sm {
-        padding: 0.3rem 0.45rem;
+    .navbar .logo {
+        height: 56px;
+        width: 56px;
+        margin: 4px 0 4px 8px;
+    }
+
+    .navbar-hero .logo {
+        height: 56px;
+        width: auto;
+        max-width: 70px;
+        margin: 4px 0 4px 8px;
+    }
+
+    .navbar nav {
+        flex: 1 1 100%;
+        text-align: center;
+    }
+
+    .navbar nav ul {
+        justify-content: center;
+        padding-bottom: 4px;
+    }
+
+    .navbar nav ul li a:not(.login-btn):not(.cart-btn) {
+        padding: 0.35rem 0.45rem;
         font-size: 0.82rem;
+    }
+
+    .navbar .login-btn {
+        padding: 7px 9px;
+        font-size: 0.82rem;
+    }
+}
+
+/* tiny phones: a little less padding so the items share one row */
+@media (max-width: 430px) {
+    .navbar nav ul li a:not(.login-btn):not(.cart-btn) {
+        padding: 0.3rem 0.34rem;
+        font-size: 0.78rem;
+    }
+
+    .navbar .login-btn {
+        padding: 7px 9px;
+        font-size: 0.8rem;
+    }
+
+    .navbar .cart-btn {
+        padding: 4px 7px;
     }
 }
 
@@ -370,13 +564,13 @@ th {
 .alert-error { background: #fee2e2; color: #991b1b; border: 1px solid #fecaca; }
 .alert-success { background: #dcfce7; color: #166534; border: 1px solid #bbf7d0; }
 
-/* Modal */
+/* Modal — same cream card + wine border as the unified Log-in / Sign-up dialog */
 .modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    z-index: 999;
+    background: rgba(0, 0, 0, 0.7);
+    z-index: 9999;
     align-items: center;
     justify-content: center;
     padding: 16px;
@@ -387,8 +581,9 @@ th {
 }
 
 .modal-box {
-    background: var(--surface);
-    border-radius: var(--radius);
+    background: rgba(255, 247, 230, 0.96);
+    border: 3px solid rgba(147, 5, 0, 0.9);
+    border-radius: 10px;
     width: 100%;
     max-width: 420px;
     padding: 24px;
