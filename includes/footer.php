@@ -1,7 +1,30 @@
 </main>
 
-<footer class="footer">
-    QCU's Canteen Ordering System and Tracker (C.O.S.T.) &copy; <?= date('Y') ?>
+<!-- Footer — same 3-column component as the unified Home / shop2 build -->
+<footer class="endd">
+    <div class="endd-container">
+        <div class="endd-section">
+            <h3>C.O.S.T.</h3>
+            <p>QCU's Canteen Ordering System and Tracker. Browse live menus from Canteen 1 and Canteen 2, order ahead, and pick up at the counter once your order is ready.</p>
+        </div>
+
+        <div class="endd-section">
+            <h3>Quick Links</h3>
+            <a href="<?= BASE_URL ?>index.php">Home</a><br>
+            <a href="<?= BASE_URL ?>buyer/cart.php">Cart</a><br>
+            <a href="<?= BASE_URL ?>buyer/my_orders.php">My Orders</a>
+        </div>
+
+        <div class="endd-section">
+            <h3>Connect</h3>
+            <p>📧 Email: costcanteen@gmail.com</p>
+            <p>📍 Location: QCU, Quezon City, Philippines</p>
+            <p>📞 Phone: +63 345 678 6767</p>
+        </div>
+    </div>
+
+    <hr>
+    <p class="copyright">QCU's Canteen Ordering System and Tracker (C.O.S.T.) &copy; <?= date('Y') ?></p>
 </footer>
 
 <!-- Login / Sign Up Modal -->

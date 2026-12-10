@@ -207,7 +207,7 @@ new Chart(document.getElementById('salesChart'), {
         datasets: [{
             label: 'Quantity Sold',
             data: <?= json_encode($chart_data) ?>,
-            backgroundColor: '#7a1c1c',
+            backgroundColor: '#930400',
             borderRadius: 6
         }]
     },

@@ -14,7 +14,8 @@ $shops_res = mysqli_query($conn, "SELECT * FROM shops ORDER BY id ASC");
     <p style="max-width: 620px; opacity: 0.92; margin-bottom: 20px;">
         Browse live menus from Canteen 1 and Canteen 2, place your order in advance, and pick it up once it's ready.
     </p>
-    <a href="#stalls" class="btn" style="background: var(--accent); color: #fff;">Browse Stalls</a>
+    <!-- hero CTA: milk button on the wine gradient (blue would not read on red) -->
+    <a href="#stalls" class="btn" style="background: var(--milk); color: var(--wine);">Browse Stalls</a>
 </section>
 
 <!-- Shop Cards (Live Open/Closed Status) -->

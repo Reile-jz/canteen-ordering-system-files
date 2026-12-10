@@ -1,17 +1,39 @@
 :root {
-    --primary: #7a1c1c;
-    --primary-dark: #591212;
-    --accent: #d97706;
-    --bg: #f8f7f4;
-    --surface: #ffffff;
-    --text: #1f2937;
-    --muted: #6b7280;
-    --border: #e5e7eb;
-    --success: #15803d;
+    /* ======================================================================
+       PALETTE — same tokens as the unified Home build and the shop2 front
+       end (MADE BY ME AND BY RHIAN): wine #930400 · milk #fff7e6 ·
+       cream #F8F5F0 · sky #69a0e8 · brown #5C4033.
+       The old variable names (--primary, --accent, --bg, ...) are kept and
+       simply point at the new colours, so no page markup has to change.
+       ====================================================================== */
+    --wine: #930400;
+    --wine-dark: #6f0300;
+    --wine-soft: rgba(147, 4, 0, 0.08);
+    --milk: #fff7e6;
+    --milk-deep: #f8ecd2;
+    --cream: #F8F5F0;
+    --sky: #69a0e8;
+    --sky-soft: #dde9f9;
+    --brown: #5C4033;
+
+    /* legacy names still used by the PHP pages */
+    --primary: var(--wine);
+    --primary-dark: var(--wine-dark);
+    --accent: var(--sky);
+    --bg: var(--cream);
+    --surface: #fffbf2;
+    --text: #2b1b18;
+    --muted: #6d5b55;
+    --border: #e6d6b8;
+    --success: #356c4a;
     --warning: #b45309;
-    --danger: #b91c1c;
-    --radius: 12px;
-    --shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+    --danger: #b3261e;
+    --radius: 16px;
+    --shadow: 0 4px 14px rgba(147, 4, 0, 0.07);
+
+    /* type: same two families as the unified build */
+    --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+    --serif: 'Bree Serif', Georgia, serif;
 }
 
 * {
@@ -21,14 +43,27 @@
 }
 
 body {
-    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
-    background-color: var(--bg);
+    font-family: var(--sans);
+    background-color: var(--cream);
+    /* same background photo treatment as the unified Home page */
+    background-image: url("../assets/images/costbgg.jpg");
+    background-position: center;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-size: cover;
     color: var(--text);
     line-height: 1.6;
     min-height: 100vh;
     display: flex;
     flex-direction: column;
     overflow-x: hidden;
+}
+
+/* headings use the same serif as the unified build */
+h1, h2, h3, h4 {
+    font-family: var(--serif);
+    font-weight: 400;
+    line-height: 1.25;
 }
 
 a {
@@ -44,19 +79,27 @@ a {
     flex: 1;
 }
 
-/* Navbar */
+/* Navbar — same floating pill as the unified Home / shop2 build:
+   translucent white bar, cream border, logo on the left, pill links. */
 .navbar {
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
     position: sticky;
-    top: 0;
+    top: 12px;
     z-index: 100;
+    width: calc(100% - 40px);
+    max-width: 1120px;
+    margin: 16px auto 0;
+    background: rgba(255, 255, 255, 0.72);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 3px solid var(--milk);
+    border-radius: 50px;
+    box-shadow: 0 6px 20px rgba(147, 4, 0, 0.08);
 }
 
 .nav-inner {
-    max-width: 1120px;
+    width: 100%;
     margin: 0 auto;
-    padding: 14px 20px;
+    padding: 7px 16px;
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -64,22 +107,30 @@ a {
     gap: 12px;
 }
 
+/* brand = the platform logo (square 500x500 source, so it stays undistorted) */
 .brand {
-    font-size: 1.25rem;
-    font-weight: 800;
-    color: var(--primary);
-    letter-spacing: -0.5px;
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+}
+
+.brand .logo {
+    height: 52px;
+    width: 52px;
+    object-fit: contain;
+    border-radius: 8px;
+    display: block;
 }
 
 .brand span {
-    color: var(--accent);
+    color: var(--sky);
 }
 
 .nav-toggle {
     display: none;
     background: transparent;
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: 999px;
     padding: 6px 12px;
     font-size: 1.2rem;
     cursor: pointer;
@@ -89,35 +140,80 @@ a {
 .nav-links {
     display: flex;
     align-items: center;
-    gap: 18px;
+    gap: 4px;
     flex-wrap: wrap;
 }
 
+/* nav links are pills, like the unified bar */
 .nav-links a {
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: 500;
-    color: var(--text);
-    transition: color 0.2s ease;
+    color: var(--sky);
+    padding: 0.45rem 0.7rem;
+    border-radius: 999px;
+    transition: color 0.25s ease, background-color 0.25s ease;
 }
 
 .nav-links a:hover {
-    color: var(--primary);
+    color: var(--wine);
+    font-weight: 700;
+    background: var(--wine-soft);
 }
 
-/* Buttons */
+/* the seller's bar reuses .btn.btn-outline.btn-sm for its links; inside the
+   navbar those become the same blue pills instead of bordered buttons */
+.navbar .btn-outline.btn-sm {
+    background: transparent;
+    border-color: transparent;
+    color: var(--sky);
+    padding: 0.45rem 0.7rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border-radius: 999px;
+}
+
+.navbar .btn-outline.btn-sm:hover {
+    background: var(--wine-soft);
+    border-color: transparent;
+    color: var(--wine);
+    font-weight: 700;
+}
+
+/* small phones: tighten the bar so the links still share one row when they can,
+   and let them wrap inside the pill when they cannot */
+@media (max-width: 600px) {
+    .nav-inner {
+        gap: 6px;
+        padding: 6px 10px;
+    }
+
+    .navbar {
+        width: calc(100% - 24px);
+        top: 8px;
+    }
+
+    .navbar .btn-outline.btn-sm {
+        padding: 0.3rem 0.45rem;
+        font-size: 0.82rem;
+    }
+}
+
+/* Buttons — pill shaped with the wine gradient used on the unified build */
 .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 6px;
-    padding: 9px 16px;
-    border-radius: 8px;
+    padding: 10px 20px;
+    border-radius: 999px;
     border: 1px solid transparent;
-    font-size: 0.9rem;
+    font-family: var(--sans);
+    font-size: 0.92rem;
     font-weight: 600;
     cursor: pointer;
     white-space: nowrap;
-    transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    transition: transform 0.25s cubic-bezier(.2, .8, .3, 1), background-color 0.2s ease,
+        box-shadow 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
 
 .btn:active {
@@ -125,24 +221,28 @@ a {
 }
 
 .btn-primary {
-    background: var(--primary);
-    color: #fff;
+    background: linear-gradient(135deg, #a50a04 0%, #930400 60%, #7c0300 100%);
+    border-color: rgba(255, 247, 230, 0.25);
+    color: var(--milk);
+    box-shadow: 0 4px 12px rgba(147, 4, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.16);
 }
 
 .btn-primary:hover {
-    background: var(--primary-dark);
-    box-shadow: 0 4px 10px rgba(122, 28, 28, 0.25);
+    background: linear-gradient(135deg, #b40d05 0%, #a30602 60%, #8a0300 100%);
+    transform: translateY(-1px);
+    box-shadow: 0 8px 18px rgba(147, 4, 0, 0.30);
 }
 
 .btn-outline {
-    background: transparent;
+    background: rgba(255, 255, 255, 0.65);
     border-color: var(--border);
-    color: var(--text);
+    color: var(--brown);
 }
 
 .btn-outline:hover {
-    border-color: var(--primary);
-    color: var(--primary);
+    border-color: var(--wine);
+    color: var(--wine);
+    background: var(--wine-soft);
 }
 
 .btn-danger {
@@ -178,7 +278,7 @@ a {
 
 .card:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 10px 24px rgba(147, 4, 0, 0.10);
 }
 
 /* Badges */
@@ -202,7 +302,7 @@ a {
 .badge-ready { background: #ccfbf1; color: #0f766e; }
 .badge-completed { background: #dcfce7; color: #166534; }
 .badge-cancelled { background: #fee2e2; color: #991b1b; }
-.badge-unpaid { background: #f3f4f6; color: #4b5563; }
+.badge-unpaid { background: var(--cream); color: var(--muted); }
 .badge-verify { background: #ede9fe; color: #5b21b6; }
 
 /* Forms & Tables */
@@ -253,7 +353,7 @@ th, td {
 }
 
 th {
-    background: #f3f4f6;
+    background: var(--milk-deep);
     font-weight: 700;
     white-space: nowrap;
 }
@@ -297,15 +397,89 @@ th {
     overflow-y: auto;
 }
 
-/* Footer */
-.footer {
-    background: var(--surface);
-    border-top: 1px solid var(--border);
+/* Footer — same 3-column component as the unified Home / shop2 build
+   (C.O.S.T. · Quick Links · Connect). */
+.endd {
+    width: 100%;
+    margin-top: auto;              /* keeps the footer at the bottom of the page */
+    background: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    color: var(--wine);
+    padding: 40px 24px 18px;
+    border-top: 1px solid rgba(105, 160, 232, 0.45);
+}
+
+.endd-container {
+    max-width: 1100px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1.3fr;
+    gap: 48px;
+    align-items: start;
+}
+
+.endd-section {
+    width: 100%;
+}
+
+.endd-section p {
+    margin: 0 0 10px;
+    line-height: 1.7;
+    font-size: 14.5px;
+}
+
+.endd-section h3 {
+    color: var(--sky);
+    margin: 0 0 14px;
+    font-size: 1.05rem;
+    letter-spacing: 0.6px;
+    text-transform: uppercase;
+}
+
+.endd-section a {
+    text-decoration: none;
+    color: var(--wine);
+    display: inline-block;
+    padding: 3px 0;
+    line-height: 1.8;
+    font-size: 14px;
+    transition: color 0.25s ease, padding-left 0.25s ease;
+}
+
+.endd-section a:hover {
+    color: var(--sky);
+    padding-left: 6px;
+}
+
+.endd hr {
+    max-width: 1100px;
+    margin: 32px auto 14px;
+    border: none;
+    border-top: 1px solid rgba(105, 160, 232, 0.45);
+}
+
+.copyright {
     text-align: center;
-    padding: 18px;
-    font-size: 0.85rem;
-    color: var(--muted);
-    margin-top: auto;
+    margin: 0;
+    padding-bottom: 8px;
+    font-size: 13px;
+    letter-spacing: 0.3px;
+}
+
+@media (max-width: 900px) {
+    .endd {
+        padding: 32px 20px 16px;
+    }
+
+    .endd-container {
+        grid-template-columns: 1fr;
+        gap: 26px;
+    }
+
+    .endd hr {
+        margin: 24px auto 12px;
+    }
 }
 
 /* ==========================================

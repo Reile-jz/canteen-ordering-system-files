@@ -28,9 +28,14 @@ if (!function_exists('statusBadge')) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?= htmlspecialchars($page_title ?? 'QCU C.O.S.T.') ?></title>
+    <!-- same two font families as the unified Home / shop2 build -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="<?= BASE_URL ?>css/theme.css">
     <style>
-        .nav-icons { display: flex; align-items: center; gap: 10px; }
+        .nav-icons { display: flex; align-items: center; gap: 8px; }
+        /* icon buttons restyled as the unified bar's outlined wine buttons */
         .icon-btn {
             position: relative;
             display: inline-flex;
@@ -38,20 +43,27 @@ if (!function_exists('statusBadge')) {
             justify-content: center;
             width: 40px;
             height: 40px;
-            border-radius: 10px;
-            border: 1px solid var(--border);
-            background: var(--surface);
-            color: var(--text);
+            border-radius: 50%;
+            border: 2px solid var(--wine);
+            background: transparent;
+            color: var(--wine);
             cursor: pointer;
-            transition: border-color 0.2s, color 0.2s, background 0.2s;
+            transition: border-color 0.25s, color 0.25s, background 0.25s,
+                transform 0.25s, box-shadow 0.25s;
         }
-        .icon-btn:hover { border-color: var(--primary); color: var(--primary); background: #fdf2f2; }
+        .icon-btn:hover {
+            border-color: var(--wine);
+            color: var(--milk);
+            background: var(--wine);
+            transform: translateY(-1px);
+            box-shadow: 0 6px 14px rgba(147, 4, 0, 0.28);
+        }
         .cart-badge {
             position: absolute;
             top: -5px;
             right: -5px;
-            background: var(--primary);
-            color: #fff;
+            background: var(--wine);
+            color: var(--milk);
             font-size: 0.7rem;
             font-weight: 700;
             min-width: 18px;
@@ -71,7 +83,7 @@ if (!function_exists('statusBadge')) {
             width: 200px;
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 10px;
+            border-radius: 12px;
             box-shadow: var(--shadow);
             padding: 8px;
             z-index: 200;
@@ -81,16 +93,21 @@ if (!function_exists('statusBadge')) {
             display: block;
             padding: 8px 12px;
             font-size: 0.9rem;
-            border-radius: 6px;
+            border-radius: 8px;
         }
-        .user-dropdown a:hover { background: #f3f4f6; color: var(--primary); }
+        .user-dropdown a:hover { background: var(--wine-soft); color: var(--wine); }
     </style>
 </head>
 <body>
 
 <nav class="navbar">
-    <div class="nav-inner" style="flex-wrap: nowrap;">
-        <a href="<?= BASE_URL ?>index.php" class="brand">QCU <span>C.O.S.T.</span></a>
+    <!-- (the old inline flex-wrap:nowrap is gone: on small phones the seller
+         links wrap inside the bar instead of spilling out of it) -->
+    <div class="nav-inner">
+        <!-- brand: the platform logo, same mark as the unified Home navbar -->
+        <a href="<?= BASE_URL ?>index.php" class="brand" aria-label="QCU C.O.S.T. home">
+            <img src="<?= BASE_URL ?>assets/images/costlogo.jpg.png" class="logo" alt="QCU C.O.S.T. logo">
+        </a>
 
         <?php if ($role === 'seller'): ?>
             <!-- Seller Navigation -->
