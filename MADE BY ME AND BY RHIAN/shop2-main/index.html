@@ -9,31 +9,38 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bree+Serif&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="style.css" />
+  <!-- icon set used by the copied navbar (user icon, cart icon); same CDN as the
+       unified Home build so both navbars render identical glyphs -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
 
-  <!-- PLATFORM NAVBAR
-       Styled after the unified Home build (MADE BY ME AND BY RHIAN/unified):
-       translucent rounded bar, cream border, platform logo, blue nav links
-       and red underline for the active step. The original tab items, data-tab
-       attributes and cart counters are kept exactly as they were. -->
-  <header class="navbar">
-    <div class="wrap navbar-inner">
-      <a class="brand" href="#overview" aria-label="QCU C.O.S.T. home">
-        <img class="logo" src="img/costlogo.jpg.png" alt="QCU C.O.S.T. logo" />
-      </a>
-      <nav class="tabs" aria-label="Order steps">
-        <ul class="tabs-inner">
-          <li><a href="#overview" data-tab="overview">Overview</a></li>
-          <li><a href="#menu" data-tab="menu">Menu</a></li>
-          <li><a href="#cart" data-tab="cart">Cart <span class="tab-count">(<span data-cart-count>0</span>)</span></a></li>
-          <li><a href="#checkout" data-tab="checkout">Checkout</a></li>
-        </ul>
-      </nav>
-      <span class="platform-tag">Order &amp; Pick up</span>
-    </div>
-  </header>
+  <!-- PLATFORM NAVBAR — copied from the unified Home build
+       (MADE BY ME AND BY RHIAN/unified/index.html) so both pages share one
+       bar: logo · page links · Log-in · cart icon.
+       Only the link labels changed to shop2's own views:
+         Home/Menu/About/Contact/My Orders  ->  Overview / Menu / Checkout
+       The original data-tab attributes are kept, so script.js still
+       switches views and sets aria-current exactly like before.
+       The cart lost its "Cart" wording (icon + count only) and now sits at
+       the far right, right next to the Log-in / Logout button. -->
+  <div class="navbar">
+    <img src="img/costlogo.jpg.png" class="logo anim" alt="C.O.S.T. logo">
+    <!-- class="tabs" is kept (even though its old styling is gone) because
+         script.js highlights the active link through `.tabs a` -->
+    <nav class="anim tabs" aria-label="Order steps">
+      <ul>
+        <li><a href="#overview" data-tab="overview">Overview</a></li>
+        <li><a href="#menu" data-tab="menu">Menu</a></li>
+        <li><a href="#checkout" data-tab="checkout">Checkout</a></li>
+        <!-- Log-in turns into Logout once a user is signed in (see script.js) -->
+        <li><a href="#" class="login-btn" id="login-btn" onclick="handleLoginButton(event)"><i class="fa-solid fa-user"></i><span id="login-status">Log-in</span></a></li>
+        <!-- cart: icon only, the word "Cart" was removed on request -->
+        <li><a href="#cart" data-tab="cart" class="cart-btn" aria-label="Cart" title="Cart"><i class="fa-solid fa-shopping-cart"></i><span class="cart-count">(<span data-cart-count>0</span>)</span></a></li>
+      </ul>
+    </nav>
+  </div>
 
   <!-- SHOP HEADER -->
   <header class="shop-header">
@@ -382,6 +389,54 @@
     <hr>
     <p class="copyright">© 2026 C.O.S.T. All rights Reserved.</p>
   </footer>
+
+  <!-- ========================= LOGIN MODAL ==========================
+       Copied from the unified Home build so the navbar's Log-in button
+       behaves the same on both pages (open → log in → button turns into
+       Logout). Kept as front-end only, like the unified page. -->
+  <div id="loginModal" class="modal">
+    <div class="modal-content login-modal">
+      <span class="close" onclick="closeModal('loginModal')">×</span>
+      <h2>Welcome Back</h2>
+      <p class="login-subtitle">Log in to continue your C.O.S.T. experience.</p>
+      <form>
+        <label>Email Address</label>
+        <input type="email" placeholder="Enter your email">
+        <label>Password</label>
+        <input type="password" placeholder="Enter your password">
+        <button type="button" class="modal-btn" onclick="loginUser()">Log In</button>
+      </form>
+      <p class="signup-link">
+        Don't have an account?
+        <a href="#" onclick="closeModal('loginModal'); openModal('signupModal'); return false;">Sign Up</a>
+      </p>
+    </div>
+  </div>
+
+  <!-- ========================= SIGN-UP MODAL ======================== -->
+  <div id="signupModal" class="modal">
+    <div class="modal-content login-modal">
+      <span class="close" onclick="closeModal('signupModal')">×</span>
+      <h2>Create Account</h2>
+      <p class="login-subtitle">Join C.O.S.T. today and start ordering with ease.</p>
+      <form>
+        <label>Full Name</label>
+        <input type="text" id="signup-name" placeholder="Enter your full name">
+        <label>Email Address</label>
+        <input type="email" placeholder="Enter your email">
+        <label>Password</label>
+        <input type="password" placeholder="Create a password">
+        <label>Confirm Password</label>
+        <input type="password" placeholder="Confirm password">
+        <div id="signup-message"></div>
+        <button type="button" class="modal-btn" onclick="signupUser()">Sign Up</button>
+      </form>
+      <p class="signup-link">
+        Already have an account?
+        <a href="#" onclick="closeModal('signupModal'); openModal('loginModal'); return false;">Log In</a>
+      </p>
+    </div>
+  </div>
 
   <script src="script.js"></script>
 </body>

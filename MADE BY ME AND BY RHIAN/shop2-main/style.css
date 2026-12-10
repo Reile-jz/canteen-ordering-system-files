@@ -44,72 +44,223 @@ h3{font-family:var(--serif);font-weight:400;margin:0}
 .label{color:var(--muted)}
 .label.accent{color:var(--wine)}
 
-/* ----- Platform navbar (rebuilt from the unified Home navbar) -----
-   Same language as unified/css/style.css: translucent rounded bar with a
-   cream border, the platform logo on the left, blue nav links in the
-   middle and the platform tag on the right. The original .tabs element and
-   its data-tab links are reused, so script.js keeps working unchanged. */
+/* ----- Platform navbar — COPIED from the unified Home build -----
+   Same order and same rules as unified/css/style.css §2:
+   logo · page links · Log-in · cart icon.
+   Shop2 keeps its data-tab attributes so script.js still switches views.
+   (box-sizing is forced back to content-box here because shop2 sets
+   border-box globally and the unified bar's 50px is a content height.) */
 .navbar{
-  /* sticky so the order steps stay reachable while scrolling (the old
-     .tabs bar was sticky too) */
-  position:sticky;top:10px;z-index:50;
-  width:calc(100% - 2 * var(--gutter));
-  max-width:var(--max);
-  margin:16px auto 0;
+  box-sizing:content-box;
+  width:90%;
+  height:50px;
+  margin:auto;
+  display:flex;
+  align-items:center;
+  position:relative;
+  top:0;
+  left:0;
+  z-index:1000;
   background:rgba(255,255,255,.60);
   backdrop-filter:blur(15px);
-  -webkit-backdrop-filter:blur(15px);
+  -webkit-backdrop-filter:blur(10px);
   border:3px solid var(--milk);
   border-radius:50px;
-  box-shadow:0 6px 20px rgba(147,4,0,.08);
+  margin-top:20px;
+  /* the 250px logo overflows this 50px bar exactly like the unified page, so
+     .shop-header below is padded to clear it instead of using a negative margin */
+  margin-bottom:0;
 }
-/* one flex row: logo · links · tag */
-.navbar-inner{
-  display:flex;align-items:center;gap:.7rem;
-  width:100%;
-  margin:0 auto;
-  padding:6px 12px;
-}
-/* logo link (platform brand) */
-.brand{display:inline-flex;align-items:center;flex:none;text-decoration:none;color:var(--wine)}
 .logo{
-  /* same size as the original unified Home logo (320x250). object-fit keeps
-     the square 500x500 source undistorted inside that box. */
-  height:250px;width:320px;max-width:none;
-  object-fit:contain;border-radius:8px;
-  display:block;
+  /* original unified size: 320x250 */
+  height:250px;
+  width:320px;
+  cursor:pointer;
+  margin-left:5px;
+  margin-top:15px;
+  margin-bottom:10px;
 }
-/* right-aligned tag, matches the old platform bar text */
-.platform-tag{font-family:var(--mono);font-size:.68rem;letter-spacing:.1em;text-transform:uppercase;color:var(--wine);white-space:nowrap}
 
-/* ----- Nav links (formerly the .tabs bar) ----- */
-.tabs{flex:1;display:flex;justify-content:flex-end;min-width:0}
-.tabs-inner{display:flex;align-items:center;gap:.15rem;list-style:none;margin:0;padding:0;overflow-x:auto;scrollbar-width:none}
-.tabs-inner::-webkit-scrollbar{display:none}
-.tabs a{
-  display:inline-block;padding:.5rem .8rem;border-radius:999px;
-  text-decoration:none;color:var(--sky);font-size:.95rem;font-weight:500;
-  border-bottom:2px solid transparent;white-space:nowrap;
-  transition:color .25s ease,background-color .25s ease;
+nav{
+  flex:1;
+  text-align:right;
+  min-width:0;
 }
-.tabs a:hover{color:var(--wine);font-weight:700;background:var(--wine-soft)}
-/* active step = red text + underline, same cue as the Home navbar */
-.tabs a[aria-current="page"]{color:var(--wine);font-weight:700;border-bottom-color:var(--wine)}
-.tab-count{font-size:.85em}
+nav ul{
+  list-style:none;
+  margin:0;
+  padding:0;
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  flex-wrap:wrap;
+  gap:2px;
+}
+nav ul li{
+  display:inline-block;
+  list-style:none;
+  padding:0;
+  position:relative;
+}
+/* regular page links only — :not() keeps these from overriding the styled
+   Log-in / cart buttons below */
+nav ul li a:not(.login-btn):not(.cart-btn){
+  display:inline-block;
+  padding:.45rem .65rem;
+  border-radius:999px;
+  border-bottom:2px solid transparent;
+  text-decoration:none;
+  color:var(--sky);
+  font-size:.9rem;
+  line-height:1.2;
+  font-weight:500;
+  white-space:nowrap;
+  transition:color .25s ease,background-color .25s ease,border-color .25s ease;
+}
+nav ul li a:not(.login-btn):not(.cart-btn):hover{
+  color:var(--wine);
+  font-weight:700;
+  background:var(--wine-soft);
+}
+/* active view: red text + underline (script.js sets aria-current).
+   The :not() prefix gives this rule higher specificity than the base link
+   rule above, otherwise the blue base colour would win. */
+nav ul li a:not(.login-btn):not(.cart-btn)[aria-current="page"]{
+  color:var(--wine);
+  font-weight:700;
+  border-bottom:2px solid var(--wine);
+  padding-bottom:.4rem;
+}
+/* the cart is icon-only, so its "current view" cue is a filled pill */
+.cart-btn[aria-current="page"]{
+  background:var(--wine);
+  border-color:var(--wine);
+  color:var(--milk);
+}
+
+/* ----- Log-in button (same modernized pill as unified) ----- */
+.login-btn{
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  align-items:center;
+  gap:2px;
+  background:linear-gradient(135deg,#a50a04 0%,#930400 60%,#7c0300 100%);
+  color:#fff;
+  padding:8px 12px;
+  margin:0 0 0 6px;
+  border-radius:25px;
+  text-decoration:none;
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  line-height:1.2;
+  white-space:nowrap;
+  box-shadow:0 3px 10px rgba(147,4,0,.25),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s ease,background .25s ease,color .25s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.login-btn::after{
+  content:"";
+  position:absolute;
+  inset:0;
+  background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.30) 50%,transparent 65%);
+  transform:translateX(-120%);
+  transition:transform .55s ease;
+  pointer-events:none;
+}
+.login-btn:hover{
+  background:linear-gradient(135deg,#b40d05 0%,#a30602 60%,#8a0300 100%);
+  color:#fff;
+  transform:translateY(-2px);
+  box-shadow:0 8px 18px rgba(147,4,0,.35),inset 0 1px 0 rgba(255,255,255,.22);
+}
+.login-btn:hover::after{transform:translateX(120%)}
+.login-btn:active{
+  background:#5C4033;
+  color:var(--milk);
+  transform:translateY(0) scale(.97);
+  box-shadow:0 2px 6px rgba(92,64,51,.45),inset 0 2px 6px rgba(0,0,0,.18);
+  transition-duration:.08s;
+}
+
+/* ----- Cart button: icon + count only, no "Cart" word ----- */
+.cart-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  text-decoration:none;
+  color:var(--sky);
+  background:transparent;
+  padding:5px 10px;
+  margin:0;
+  border-radius:25px;
+  font-family:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif;
+  line-height:1.2;
+  white-space:nowrap;
+  border:2px solid var(--wine);
+  transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s ease,background-color .25s ease,border-color .25s ease,color .25s ease;
+  -webkit-tap-highlight-color:transparent;
+}
+.cart-btn:hover{
+  background:var(--wine);
+  color:var(--milk);
+  transform:translateY(-2px);
+  box-shadow:0 8px 18px rgba(147,4,0,.28);
+}
+.cart-btn:active{
+  background:#5C4033;
+  border-color:#5C4033;
+  color:var(--milk);
+  transform:translateY(0) scale(.97);
+  box-shadow:none;
+  transition-duration:.08s;
+}
+/* the number that script.js writes into [data-cart-count] */
+.cart-count{font-size:.85em}
 
 /* ----- Shop header ----- */
-/* (kept as-is; the old sticky .tabs block was removed because the tabs now
-   live inside the navbar above) */
-.shop-header{border-bottom:1px solid var(--line)}
+.shop-header{
+  border-bottom:1px solid var(--line);
+  /* clears the logo that overflows the 50px navbar (see .navbar above) */
+  padding-top:110px;
+}
 .shop-header-inner{display:flex;justify-content:space-between;align-items:center;gap:1rem;padding-top:22px;padding-bottom:22px}
 .shop-name{font-family:var(--serif);color:var(--wine);font-size:clamp(1.7rem,5.5vw,2.4rem);text-decoration:none;line-height:1}
 .shop-where{margin:0;text-align:right;font-family:var(--mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);line-height:1.5}
 .shop-where strong{display:block;color:var(--ink);font-weight:500;font-size:.85rem}
 
 /* ----- Tabs -----
-   (removed) The old full-width sticky tab bar is gone; the same .tabs links
-   now live inside .navbar above. Removing these rules stops them from
+   (removed) The old full-width sticky tab bar is gone; the same links now
+   live inside .navbar above. Removing these rules stops them from
    overriding the navbar layout. */
+
+/* ----- Login / Sign-up modals (copied from the unified Home build) -----
+   .modal is the dark full-screen layer, .login-modal the cream card.
+   The submit button uses .modal-btn (not .login-btn) so it cannot clash
+   with the navbar's Log-in pill. */
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,.7);z-index:9999;overflow-y:auto}
+.modal-content{width:800px;max-width:90%;margin:50px auto;background:#fff7e6b2;border-radius:5px;padding:30px;position:relative;box-shadow:0 10px 25px rgba(0,0,0,.25)}
+.login-modal{width:700px;max-width:90%;padding:30px;border-radius:10px;margin-top:30px;background:#fff7e6dd;display:block;border:3px solid #930500ef}
+.login-modal h2{color:#000;text-align:center;margin-bottom:10px;font-family:var(--serif);font-weight:400}
+.login-subtitle{text-align:center;color:#666;margin-bottom:25px}
+.login-modal form{display:flex;flex-direction:column;gap:12px}
+.login-modal label{color:#000;font-weight:700}
+.login-modal input{padding:12px;border:1px solid #ccc;border-radius:10px;font-size:15px;font-family:var(--sans);background:#fff}
+.close{position:absolute;top:15px;right:20px;font-size:30px;line-height:1;cursor:pointer;color:var(--ink)}
+/* modal submit: same wine gradient pill as the navbar's Log-in button */
+.modal-btn{
+  margin:10px auto 0;width:100%;max-width:320px;
+  background:linear-gradient(135deg,#a50a04 0%,#930400 60%,#7a0300 100%);
+  color:#fff;border:none;border-radius:30px;padding:12px;
+  font-family:var(--sans);font-size:16px;font-weight:700;cursor:pointer;
+  box-shadow:0 4px 12px rgba(147,4,0,.28),inset 0 1px 0 rgba(255,255,255,.18);
+  transition:transform .25s cubic-bezier(.2,.8,.3,1),box-shadow .25s ease,background .25s ease;
+}
+.modal-btn:hover{background:linear-gradient(135deg,#b40d05 0%,#a30602 60%,#8a0300 100%);transform:translateY(-2px);box-shadow:0 10px 22px rgba(147,4,0,.32),inset 0 1px 0 rgba(255,255,255,.22)}
+.modal-btn:active{background:#5C4033;transform:translateY(0) scale(.97);box-shadow:inset 0 2px 6px rgba(0,0,0,.18)}
+.signup-link{text-align:center;margin-top:20px;color:var(--muted)}
+.signup-link a{color:#930500ef;text-decoration:none;font-weight:700}
+.signup-link a:hover{text-decoration:underline}
+#signup-message{color:green;font-weight:700;text-align:center;margin:10px 0}
 
 /* ----- Buttons ----- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:.75rem;min-height:48px;padding:.75rem 1.2rem;border-radius:6px;border:1.5px solid transparent;font-weight:600;font-size:.95rem;text-decoration:none;cursor:pointer;transition:background .15s,color .15s,transform .05s}
@@ -322,25 +473,34 @@ input[aria-invalid="true"]{border-color:var(--danger)}
   .endd hr{margin:28px auto 14px}
 }
 
-/* On tablets/phones the full 320x250 logo would squeeze the order tabs into
-   nothing, so it scales down there only. Desktop keeps the original size. */
+/* On tablets/phones the full 320x250 logo would swallow the bar, so it scales
+   down there only. Desktop keeps the original unified size. */
 @media (max-width:1023px){
   .logo{height:130px;width:auto;max-width:180px}
+  .shop-header{padding-top:55px}
 }
 
-/* keep the navbar readable on small phones: the tag is decorative */
-@media (max-width:520px){
-  .logo{height:84px;width:auto;max-width:110px}
-  .platform-tag{display:none}
-  .tabs a{padding:.45rem .5rem;font-size:.88rem}
+/* small phones: the 320x250 logo + 5 items cannot share one 50px row, so the
+   bar grows to two rows and everything stays INSIDE it (nothing spills out). */
+@media (max-width:600px){
+  .navbar{height:auto;min-height:50px;flex-wrap:wrap;padding:2px 0;width:calc(100% - 20px)}
+  .navbar .logo{height:56px;width:auto;max-width:70px;margin:4px 0 4px 8px}
+  .navbar nav{flex:1 1 100%;text-align:center}
+  .navbar nav ul{justify-content:center}
+  nav ul li a:not(.login-btn):not(.cart-btn){padding:.35rem .45rem;font-size:.82rem}
+  .shop-header{padding-top:8px}
+}
+/* tiny phones: a little less padding so all five items share ONE row */
+@media (max-width:430px){
+  nav ul li a:not(.login-btn):not(.cart-btn){padding:.3rem .34rem;font-size:.78rem}
+  .navbar .login-btn{padding:7px 9px;font-size:.8rem}
+  .navbar .cart-btn{padding:4px 7px}
 }
 
 /* =========== TABLET (720+) =========== */
 @media (min-width:720px){
   :root{--gutter:32px}
-  /* nav links stay inline inside the navbar (the old rules here spaced out a
-     full-width tab bar; those no longer apply) */
-  .tabs-inner{justify-content:flex-end;gap:.2rem}
+  /* nav links stay inline inside the navbar */
   .overview-grid{grid-template-columns:1fr 1fr;align-items:center;gap:2rem 2.2rem}
   .overview-photo img{aspect-ratio:1/1}
   .overview-photo{grid-column:2;grid-row:1}

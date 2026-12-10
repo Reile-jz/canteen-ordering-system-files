@@ -258,8 +258,57 @@ $("#new-order").addEventListener("click", () => {
   })
 );
 
+/* ---- login / sign-up (front-end only, same behaviour as the unified page) ----
+   The navbar button shows "Log-in" while signed out and "Logout" once signed
+   in; the state is kept in localStorage under the same keys the unified build
+   uses, so both pages agree. */
+function openModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.style.display = "block";
+}
+function closeModal(id) {
+  const m = document.getElementById(id);
+  if (m) m.style.display = "none";
+}
+function loginUser() {
+  localStorage.setItem("isLoggedIn", "true");
+  closeModal("loginModal");
+  restoreLoginState();
+}
+function signupUser() {
+  const nameInput = document.getElementById("signup-name");
+  if (!nameInput) return;
+  localStorage.setItem("username", nameInput.value);
+  const message = document.getElementById("signup-message");
+  if (message) message.textContent = "Account created successfully! Please log in.";
+  setTimeout(() => {
+    closeModal("signupModal");
+    openModal("loginModal");
+  }, 1500);
+}
+function logoutUser() {
+  localStorage.removeItem("isLoggedIn");
+  restoreLoginState();
+}
+/* one click target for both states of the navbar button */
+function handleLoginButton(e) {
+  e.preventDefault();
+  if (localStorage.getItem("isLoggedIn") === "true") logoutUser();
+  else openModal("loginModal");
+}
+function restoreLoginState() {
+  const label = document.getElementById("login-status");
+  const btn = document.getElementById("login-btn");
+  if (!label) return;
+  const on = localStorage.getItem("isLoggedIn") === "true";
+  label.textContent = on ? "Logout" : "Log-in";
+  if (btn) btn.title = on ? "Log out" : "Log in";
+  if (btn) btn.classList.toggle("is-logged-in", on);
+}
+
 /* ---- init ---- */
 syncWhen();
 openState();
 render();
 route();
+restoreLoginState();
