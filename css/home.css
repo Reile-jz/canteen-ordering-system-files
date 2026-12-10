@@ -1213,6 +1213,22 @@ main.container{
    box-shadow: 0 3px 10px rgba(0,0,0,0.18);
 }
 
+/* Open now = solid green, Closed = solid red, both with white text, so the
+   state is readable at a glance instead of the pale pastel badge colours */
+.sbcard-badge.badge-open{
+   background: #1e8b47;
+   border-color: #1e8b47;
+   color: #ffffff;
+   font-weight: 600;
+}
+
+.sbcard-badge.badge-closed{
+   background: #c0261e;
+   border-color: #c0261e;
+   color: #ffffff;
+   font-weight: 600;
+}
+
 /* the real shop description under the shop name */
 .sbcard-desc{
    margin: 4px 0 0 15px;
