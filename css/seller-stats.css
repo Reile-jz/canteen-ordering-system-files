@@ -1,0 +1,261 @@
+/* ==========================================================================
+   Seller Sales / Stock pages — ported from
+   "LUCKY AND MELODY SELLER PAGES/cost_statistics/css/theme.css" + the two
+   inline <style> blocks. Only the page-specific rules are kept: the global
+   body / navbar / button / table rules from that theme are already provided
+   by the main system's css/theme.css, and importing them would restyle the
+   shared navbar. Everything below is scoped under .stats-page.
+   ========================================================================== */
+
+.stats-page .page-wrap {
+  padding: 16px 0 28px;
+}
+
+/* ---------- compact header + inline filter row ---------- */
+.stats-page .top-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px 18px;
+  background: #FFFFFF;
+  border: 1px solid #E2D6C5;
+  border-left: 4px solid #8E161D;
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 4px 16px rgba(34, 27, 24, 0.05);
+}
+
+.stats-page .title-group h1 {
+  font-size: 1.4rem;
+  margin: 0;
+}
+
+.stats-page .title-group p {
+  margin: 2px 0 0;
+  font-size: 0.82rem;
+}
+
+.stats-page .filter-inline {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.stats-page .filter-inline input[type="date"] {
+  padding: 5px 8px;
+  font-size: 0.8rem;
+}
+
+.stats-page .filter-btn {
+  padding: 6px 12px;
+  font-size: 0.82rem;
+  border-radius: 7px;
+  border: 1px solid #D8B4B8;
+  background: #FFFFFF;
+  color: #8E161D;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-block;
+}
+
+.stats-page .filter-btn:hover {
+  background: #FDECEE;
+  text-decoration: none;
+}
+
+.stats-page .filter-btn.is-active {
+  background: #8E161D;
+  color: #FFFFFF;
+  border-color: #8E161D;
+}
+
+.stats-page .filter-btn.is-active-blue {
+  background: #1D4ED8;
+  color: #FFFFFF;
+  border-color: #1D4ED8;
+}
+
+/* ---------- KPI strip ---------- */
+.stats-page .kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(160px, 1fr));
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.stats-page .kpi-mini {
+  padding: 12px 16px;
+  border-radius: 12px;
+}
+
+.stats-page .kpi-value {
+  font-family: 'Bitter', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #221B18;
+  margin-top: 2px;
+}
+
+.stats-page .card-red-blue {
+  background: #FFFFFF;
+  border: 1px solid #E2D6C5;
+  border-left: 4px solid #8E161D;
+  box-shadow: 0 4px 16px rgba(34, 27, 24, 0.05);
+}
+
+.stats-page .card-blue-accent {
+  border-left-color: #1D4ED8;
+}
+
+.stats-page .mono-label {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #6C5F56;
+}
+
+.stats-page .eyebrow {
+  font-family: 'IBM Plex Mono', monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #8E161D;
+  margin-bottom: 2px;
+}
+
+.stats-page .text-muted {
+  color: #6C5F56;
+}
+
+.stats-page .badge-blue {
+  background: #EBF2FF;
+  color: #1E3A8A;
+}
+
+/* ---------- sub-tabs ---------- */
+.stats-page .tabs-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.stats-page .subtabs {
+  display: inline-flex;
+  gap: 4px;
+  background: #F3ECE1;
+  padding: 4px;
+  border-radius: 7px;
+  border: 1px solid #E2D6C5;
+}
+
+.stats-page .subtab-btn {
+  border: none;
+  background: transparent;
+  color: #221B18;
+  font-family: 'Inter', system-ui, sans-serif;
+  font-weight: 600;
+  font-size: 0.84rem;
+  padding: 6px 14px;
+  border-radius: 7px;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.stats-page .subtab-btn:hover {
+  background: #FDECEE;
+  color: #8E161D;
+}
+
+.stats-page .subtab-btn.active {
+  background: #8E161D;
+  color: #FFFFFF;
+}
+
+.stats-page .tab-panel {
+  display: none;
+}
+
+.stats-page .tab-panel.active {
+  display: block;
+}
+
+/* ---------- charts ---------- */
+.stats-page .charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(300px, 1fr));
+  gap: 14px;
+}
+
+.stats-page .chart-card {
+  padding: 14px 16px;
+}
+
+.stats-page .chart-card h3 {
+  font-size: 1rem;
+  margin-bottom: 8px;
+}
+
+.stats-page .chart-canvas-wrap {
+  position: relative;
+  height: 225px;
+  width: 100%;
+}
+
+/* ---------- stock page controls ---------- */
+.stats-page .stock-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.stats-page .stock-num-input {
+  width: 72px;
+  padding: 5px 8px;
+  font-size: 0.84rem;
+}
+
+.stats-page .mini-btn {
+  padding: 5px 9px;
+  font-size: 0.78rem;
+  border-radius: 7px;
+  border: 1px solid #E2D6C5;
+  background: #F3ECE1;
+  color: #221B18;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.stats-page .mini-btn:hover {
+  border-color: #1D4ED8;
+  background: #EBF2FF;
+  color: #1D4ED8;
+}
+
+.stats-page .alert-banner {
+  padding: 10px 14px;
+  border-radius: 12px;
+  margin-bottom: 14px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  border: 1px solid #E2D6C5;
+}
+
+@media (max-width: 860px) {
+  .stats-page .kpi-grid,
+  .stats-page .charts-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .stats-page .chart-canvas-wrap {
+    height: 210px;
+  }
+}

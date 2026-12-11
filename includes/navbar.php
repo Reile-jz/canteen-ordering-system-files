@@ -132,8 +132,13 @@ if (!function_exists('statusBadge')) {
             <?php elseif ($role === 'seller'): ?>
                 <!-- Seller links (same pill styling as the buyer links) -->
                 <li><a href="<?= BASE_URL ?>seller/orders.php"<?= $nav_script === 'orders.php' ? ' aria-current="page"' : '' ?>>Orders</a></li>
-                <li><a href="<?= BASE_URL ?>seller/manage.php"<?= $nav_script === 'manage.php' ? ' aria-current="page"' : '' ?>>Manage</a></li>
+                <!-- Renamed from "Manage" to "Menu" so the tab matches the Menu page (same file: seller/manage.php) -->
+                <li><a href="<?= BASE_URL ?>seller/manage.php"<?= $nav_script === 'manage.php' ? ' aria-current="page"' : '' ?>>Menu</a></li>
                 <li><a href="<?= BASE_URL ?>seller/sales.php"<?= $nav_script === 'sales.php' ? ' aria-current="page"' : '' ?>>Sales</a></li>
+                <!-- Stock tab: new page seller/stock.php ported from cost_statistics/stock.php -->
+                <li><a href="<?= BASE_URL ?>seller/stock.php"<?= $nav_script === 'stock.php' ? ' aria-current="page"' : '' ?>>Stock</a></li>
+                <!-- Seller links: may Inquiries tab na para ma-check yung messages ng buyers -->
+                <li><a href="<?= BASE_URL ?>seller/inquiries.php"<?= $nav_script === 'inquiries.php' ? ' aria-current="page"' : '' ?>>Inquiries</a></li>
                 <li>
                     <a href="<?= BASE_URL ?>seller/orders.php" class="login-btn" title="Seller Account">
                         <i class="fa-solid fa-store"></i><span><?= htmlspecialchars($nav_shop !== '' ? $nav_shop : 'Seller') ?></span>

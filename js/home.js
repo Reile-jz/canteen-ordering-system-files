@@ -251,6 +251,14 @@ function showView(route) {
         a.classList.toggle("active", a.dataset.nav === route);
     });
 
+    /* Dito nangyayare: pag pinindot ang Contact nang hindi naka-login, bubuksan agad yung Login popup. */
+    if (route === "contact" && window.IS_BUYER_LOGGED_IN === false) {
+        if (typeof openAuthModal === "function") {
+            const base = window.COST_BASE_URL || "/";
+            openAuthModal("login", base + "index.php#contact");
+        }
+    }
+
     /* render the data-driven views every time they are opened */
     if (route === "orders") renderOrders();
     if (route === "confirmation") renderReceipt();

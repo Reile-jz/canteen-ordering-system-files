@@ -1,0 +1,359 @@
+/* ==========================================================================
+   Seller Menu table — ported from "LUCKY AND MELODY SELLER PAGES/Menu/menu.css"
+   Scoped to the seller/menu panel so it cannot touch the shared navbar, the
+   auth modal or any other page. Generic rules (body / navbar / sidebar /
+   .modal-backdrop) from the mockup are intentionally left out: the main
+   system already provides them, and its auth modal uses the same class.
+   ========================================================================== */
+
+.seller-menu-panel {
+  min-height: 500px;
+  width: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: rgba(253, 248, 228, 0.90); /* see-through panel over the canteen photo */
+  backdrop-filter: blur(3px);
+  border: 1px solid #eadfbd;
+  border-radius: 20px;
+  padding: 30px;
+  box-shadow: 0 8px 24px rgba(76, 32, 18, .09);
+}
+
+.seller-menu-panel .topline {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  margin-bottom: 15px;
+}
+
+.seller-menu-panel .topline h1 {
+  margin: 0;
+}
+
+.seller-menu-panel .add-btn,
+.seller-menu-panel .action-btn,
+.seller-menu-panel .save-btn {
+  border: 0;
+  border-radius: 25px;
+  background: #920700;
+  color: #fff;
+  font-family: Arial, sans-serif;
+  font-weight: bold;
+  cursor: pointer;
+  padding: 12px 20px;
+  transition: .2s;
+}
+
+.seller-menu-panel .add-btn:hover,
+.seller-menu-panel .action-btn:hover,
+.seller-menu-panel .save-btn:hover {
+  background: #6e0803;
+  transform: translateY(-1px);
+}
+
+.seller-menu-panel .delete-btn {
+  background: #6f1110;
+}
+
+.seller-menu-panel .action-btn {
+  padding: 8px 13px;
+  font-size: 12px;
+}
+
+.seller-menu-panel .tools {
+  display: flex;
+  justify-content: flex-start;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 15px;
+}
+
+.seller-menu-panel .tools p {
+  margin: 0;
+  color: #76665b;
+  font-size: 14px;
+  margin-right: auto;
+}
+
+.seller-menu-panel .search {
+  width: 290px;
+  flex: 0 1 290px;
+  min-width: 0;
+  border: 1px solid #d9cba9;
+  border-radius: 22px;
+  padding: 11px 16px;
+  background: #fff;
+  font: 14px Arial, sans-serif;
+  outline: none;
+}
+
+.seller-menu-panel .search:focus {
+  border-color: #920700;
+  box-shadow: 0 0 0 3px #9207001c;
+  outline: none;
+}
+
+.seller-menu-panel .table-wrap {
+  display: block;
+  position: relative;
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  border-radius: 12px;
+  margin-bottom: 12px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.seller-menu-panel table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 790px;
+}
+
+.seller-menu-panel thead {
+  background: #d8c6a5;
+}
+
+.seller-menu-panel th {
+  font-size: 13px;
+  text-align: left;
+  color: #40372f;
+  padding: 15px 13px;
+  white-space: nowrap;
+}
+
+.seller-menu-panel th:first-child {
+  border-radius: 10px 0 0 10px;
+}
+
+.seller-menu-panel th:last-child {
+  border-radius: 0 10px 10px 0;
+}
+
+.seller-menu-panel td {
+  padding: 14px 13px;
+  border-bottom: 1px solid #eee6d7;
+  font-size: 14px;
+  vertical-align: middle;
+  color: #241f1f;
+}
+
+.seller-menu-panel tbody tr:hover {
+  background: #fbf3df;
+}
+
+.seller-menu-panel .product-img {
+  width: 58px;
+  height: 58px;
+  object-fit: cover;
+  border-radius: 11px;
+  background: #eee5ce;
+  display: grid;
+  place-items: center;
+  font-size: 26px;
+}
+
+.seller-menu-panel .product-name {
+  font-weight: bold;
+  color: #49332d;
+}
+
+/* low / zero stock rows are highlighted, exactly like the mockup */
+.seller-menu-panel tbody tr.out-of-stock {
+  background-color: #ffe0e0;
+  color: #a00000;
+}
+
+.seller-menu-panel tbody tr.out-of-stock td {
+  border-color: #f5baba;
+}
+
+.seller-menu-panel tbody tr.out-of-stock:hover {
+  background-color: #ffd0d0;
+}
+
+.seller-menu-panel .actions {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+  align-items: center;
+}
+
+.seller-menu-panel .empty {
+  text-align: center;
+  padding: 35px;
+  color: #82786b;
+}
+
+.seller-menu-panel .footer {
+  position: static;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  flex-shrink: 0;
+  clear: both;
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #eadfbd;
+  color: #88796a;
+  font: 12px Arial, sans-serif;
+}
+
+/* ---- Add / Edit modal (scoped, so the shared #authModal is untouched) ---- */
+#menuModal {
+  position: fixed;
+  inset: 0;
+  background: rgba(30, 10, 8, .72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  z-index: 20;
+}
+
+#menuModal.show {
+  display: flex;
+}
+
+#menuModal .modal {
+  width: min(480px, 100%);
+  max-height: 90vh;
+  overflow: auto;
+  background: #fffdf4;
+  border-radius: 18px;
+  padding: 26px;
+  box-shadow: 0 20px 60px #0005;
+}
+
+#menuModal .modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+#menuModal .modal h2 {
+  margin: 0;
+  font-size: 23px;
+  color: #3d2823;
+}
+
+#menuModal .close {
+  border: 0;
+  background: #eee6d7;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font-size: 20px;
+  cursor: pointer;
+  color: #49372f;
+}
+
+#menuModal label {
+  display: block;
+  font: 13px Arial, sans-serif;
+  font-weight: bold;
+  color: #62574b;
+  margin: 13px 0 6px;
+}
+
+#menuModal input,
+#menuModal select,
+#menuModal textarea {
+  width: 100%;
+  border: 1px solid #d8cebc;
+  border-radius: 10px;
+  padding: 11px 12px;
+  background: white;
+  font: 14px Arial, sans-serif;
+  color: #382f29;
+}
+
+#menuModal textarea {
+  resize: vertical;
+  min-height: 75px;
+}
+
+#menuModal .form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 12px;
+}
+
+#menuModal .modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 20px;
+}
+
+#menuModal .cancel {
+  border: 1px solid #d7cbbb;
+  background: #f5f0e7;
+  color: #594d42;
+  border-radius: 24px;
+  padding: 11px 18px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+@media (max-width: 900px) {
+  .seller-menu-panel {
+    padding: 22px;
+  }
+}
+
+@media (max-width: 650px) {
+  .seller-menu-panel {
+    padding: 18px 14px;
+    border-radius: 15px;
+  }
+
+  .seller-menu-panel .tools {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .seller-menu-panel .tools p {
+    flex: 1 0 100%;
+    margin-right: 0;
+    font-size: 13px;
+  }
+
+  .seller-menu-panel .search {
+    flex: 1 1 0;
+    width: 0;
+    min-width: 0;
+    padding: 10px 12px;
+    font-size: 12px;
+  }
+
+  .seller-menu-panel .add-btn {
+    padding: 10px 13px;
+    font-size: 13px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .seller-menu-panel .footer {
+    flex-wrap: wrap;
+    font-size: 11px;
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  #menuModal .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  #menuModal .modal {
+    width: 100%;
+    max-width: 480px;
+    padding: 20px;
+  }
+}

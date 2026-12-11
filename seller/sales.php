@@ -2,6 +2,7 @@
 require_once '../includes/dbh.php';
 /** @var mysqli $conn */
 
+// Seller-only guard (same as every other seller page in the main system)
 if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'seller') {
     $_SESSION['error'] = "Seller access only.";
     header("Location: " . BASE_URL . "index.php");
@@ -9,215 +10,330 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'seller') {
 }
 
 $shop_id = (int)$_SESSION['shop_id'];
-$range = $_GET['range'] ?? 'today';
+
+// Date filter: today (default) / this week / custom range
+$filterType = $_GET['filter'] ?? 'today';
 $today = date('Y-m-d');
 
-if ($range === 'week') {
-    $start_date = date('Y-m-d', strtotime('monday this week'));
-    $end_date = $today;
-} elseif ($range === 'custom' && !empty($_GET['start']) && !empty($_GET['end'])) {
-    $start_date = $_GET['start'];
-    $end_date = $_GET['end'];
+if ($filterType === 'week') {
+    $startDate = date('Y-m-d', strtotime('-6 days'));
+    $endDate = $today;
+} elseif ($filterType === 'custom') {
+    $startDate = !empty($_GET['start_date']) ? $_GET['start_date'] : $today;
+    $endDate = !empty($_GET['end_date']) ? $_GET['end_date'] : $today;
 } else {
-    $range = 'today';
-    $start_date = $today;
-    $end_date = $today;
+    $filterType = 'today';
+    $startDate = $today;
+    $endDate = $today;
 }
 
-// 1. Summary totals (Hindi kasama ang Cancelled orders)
-$kpiStmt = mysqli_prepare($conn, "
-    SELECT COUNT(*) AS total_orders, COALESCE(SUM(total_amount), 0) AS total_sales 
-    FROM orders 
-    WHERE shop_id = ? AND order_status != 'Cancelled' AND DATE(created_at) BETWEEN ? AND ?
-");
-mysqli_stmt_bind_param($kpiStmt, "iss", $shop_id, $start_date, $end_date);
-mysqli_stmt_execute($kpiStmt);
-$kpi = mysqli_fetch_assoc(mysqli_stmt_get_result($kpiStmt));
-
-// 2. Summary per item (Para sa Chart at Summary Table)
-$sumStmt = mysqli_prepare($conn, "
-    SELECT oi.item_name, SUM(oi.quantity) AS total_qty, SUM(oi.subtotal) AS total_rev
-    FROM order_items oi
-    JOIN orders o ON oi.order_id = o.id
-    WHERE o.shop_id = ? AND o.order_status != 'Cancelled' AND DATE(o.created_at) BETWEEN ? AND ?
-    GROUP BY oi.item_name
-    ORDER BY total_qty DESC
-");
-mysqli_stmt_bind_param($sumStmt, "iss", $shop_id, $start_date, $end_date);
-mysqli_stmt_execute($sumStmt);
-$sumRes = mysqli_stmt_get_result($sumStmt);
-
-$summary_rows = [];
-$chart_labels = [];
-$chart_data = [];
-while ($r = mysqli_fetch_assoc($sumRes)) {
-    $summary_rows[] = $r;
-    $chart_labels[] = $r['item_name'];
-    $chart_data[] = (int)$r['total_qty'];
-}
-$best_seller = $summary_rows[0]['item_name'] ?? 'None yet';
-
-// 3. Detailed rows (Bawat order)
-$detStmt = mysqli_prepare($conn, "
-    SELECT o.*, u.full_name AS buyer_name 
-    FROM orders o 
-    JOIN users u ON o.buyer_id = u.id
-    WHERE o.shop_id = ? AND o.order_status != 'Cancelled' AND DATE(o.created_at) BETWEEN ? AND ?
+// 1. DETAILED QUERY (main schema: orders.id / orders.buyer_id)
+$detailedSql = "
+    SELECT
+        o.id AS order_id,
+        o.order_code,
+        u.full_name AS buyer_name,
+        o.pickup_time,
+        o.payment_method,
+        o.total_amount,
+        o.payment_status,
+        o.order_status,
+        o.created_at
+    FROM orders o
+    INNER JOIN users u ON o.buyer_id = u.id
+    WHERE o.shop_id = ?
+      AND o.order_status = 'Completed'
+      AND DATE(o.created_at) BETWEEN ? AND ?
     ORDER BY o.created_at DESC
-");
-mysqli_stmt_bind_param($detStmt, "iss", $shop_id, $start_date, $end_date);
-mysqli_stmt_execute($detStmt);
-$detRes = mysqli_stmt_get_result($detStmt);
+";
+$stmtDetailed = mysqli_prepare($conn, $detailedSql);
+mysqli_stmt_bind_param($stmtDetailed, "iss", $shop_id, $startDate, $endDate);
+mysqli_stmt_execute($stmtDetailed);
+$detailedRows = mysqli_fetch_all(mysqli_stmt_get_result($stmtDetailed), MYSQLI_ASSOC);
 
-$page_title = "Sales Analytics - " . $_SESSION['shop_name'];
+// 2. SUMMARY & STATISTICS QUERY
+$summarySql = "
+    SELECT
+        DATE(created_at) AS sales_date,
+        COUNT(*) AS total_orders,
+        COALESCE(SUM(total_amount), 0) AS total_sales
+    FROM orders
+    WHERE shop_id = ?
+      AND order_status = 'Completed'
+      AND DATE(created_at) BETWEEN ? AND ?
+    GROUP BY DATE(created_at)
+    ORDER BY sales_date ASC
+";
+$stmtSummary = mysqli_prepare($conn, $summarySql);
+mysqli_stmt_bind_param($stmtSummary, "iss", $shop_id, $startDate, $endDate);
+mysqli_stmt_execute($stmtSummary);
+$summaryRows = mysqli_fetch_all(mysqli_stmt_get_result($stmtSummary), MYSQLI_ASSOC);
+
+// 3. TOP SELLING ITEMS QUERY (main schema: order_items.item_id -> shop_items.id)
+$topItemsSql = "
+    SELECT
+        si.item_name,
+        SUM(oi.quantity) AS qty_sold,
+        COALESCE(SUM(oi.subtotal), 0) AS item_revenue
+    FROM order_items oi
+    INNER JOIN orders o ON oi.order_id = o.id
+    INNER JOIN shop_items si ON oi.item_id = si.id
+    WHERE o.shop_id = ?
+      AND o.order_status = 'Completed'
+      AND DATE(o.created_at) BETWEEN ? AND ?
+    GROUP BY si.id, si.item_name
+    ORDER BY qty_sold DESC
+    LIMIT 5
+";
+$stmtItems = mysqli_prepare($conn, $topItemsSql);
+mysqli_stmt_bind_param($stmtItems, "iss", $shop_id, $startDate, $endDate);
+mysqli_stmt_execute($stmtItems);
+$topItemsRows = mysqli_fetch_all(mysqli_stmt_get_result($stmtItems), MYSQLI_ASSOC);
+
+$grandTotalSales = 0;
+$grandTotalOrders = 0;
+$salesLabels = [];
+$salesValues = [];
+
+foreach ($summaryRows as $row) {
+    $grandTotalSales += (float)$row['total_sales'];
+    $grandTotalOrders += (int)$row['total_orders'];
+    $salesLabels[] = $row['sales_date'];
+    $salesValues[] = (float)$row['total_sales'];
+}
+
+$avgOrderValue = $grandTotalOrders > 0 ? ($grandTotalSales / $grandTotalOrders) : 0;
+
+$itemLabels = [];
+$itemQtyValues = [];
+foreach ($topItemsRows as $item) {
+    $itemLabels[] = $item['item_name'];
+    $itemQtyValues[] = (int)$item['qty_sold'];
+}
+
+$page_title = "Sales & Statistics - " . $_SESSION['shop_name'];
+$extra_css = ['css/seller-stats.css']; // page styles ported from cost_statistics
 include '../includes/navbar.php';
 ?>
 
-<!-- white text for readability over the photo background -->
-<h1 style="margin-bottom:14px; color: #fff; text-shadow: 0 2px 8px rgba(0,0,0,0.45);"><?= htmlspecialchars($_SESSION['shop_name']) ?> - Sales Report</h1>
+<div class="stats-page container page-wrap">
+    <!-- Title + Inline Filter Together -->
+    <section class="top-bar">
+        <div class="title-group">
+            <div class="eyebrow">STALL #<?= $shop_id ?> • COMPLETED ORDERS</div>
+            <h1>Sales Overview</h1>
+            <p class="text-muted">
+                Range: <strong><?= htmlspecialchars($startDate) ?></strong> to <strong><?= htmlspecialchars($endDate) ?></strong>
+            </p>
+        </div>
 
-<!-- Date Filter Bar -->
-<div class="card" style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px; padding:14px 18px;">
-    <div style="display:flex; gap:8px;">
-        <a href="?range=today" class="btn btn-sm <?= $range === 'today' ? 'btn-primary' : 'btn-outline' ?>">Today</a>
-        <a href="?range=week" class="btn btn-sm <?= $range === 'week' ? 'btn-primary' : 'btn-outline' ?>">This Week</a>
+        <form method="GET" class="filter-inline">
+            <button type="submit" name="filter" value="today"
+                    class="filter-btn <?= $filterType === 'today' ? 'is-active' : '' ?>">
+                Today
+            </button>
+
+            <button type="submit" name="filter" value="week"
+                    class="filter-btn <?= $filterType === 'week' ? 'is-active' : '' ?>">
+                This Week
+            </button>
+
+            <input type="date" name="start_date" value="<?= htmlspecialchars($startDate) ?>" aria-label="Start Date">
+            <span class="mono-label">to</span>
+            <input type="date" name="end_date" value="<?= htmlspecialchars($endDate) ?>" aria-label="End Date">
+
+            <button type="submit" name="filter" value="custom"
+                    class="filter-btn <?= $filterType === 'custom' ? 'is-active-blue' : '' ?>">
+                Custom
+            </button>
+        </form>
+    </section>
+
+    <!-- Compact KPI Strip -->
+    <section class="kpi-grid">
+        <div class="card-red-blue kpi-mini">
+            <div class="mono-label">TOTAL SALES</div>
+            <div class="kpi-value">₱<?= number_format($grandTotalSales, 2) ?></div>
+        </div>
+        <div class="card-red-blue kpi-mini">
+            <div class="mono-label">COMPLETED ORDERS</div>
+            <div class="kpi-value"><?= $grandTotalOrders ?></div>
+        </div>
+        <div class="card-red-blue card-blue-accent kpi-mini">
+            <div class="mono-label">AVG. ORDER VALUE</div>
+            <div class="kpi-value">₱<?= number_format($avgOrderValue, 2) ?></div>
+        </div>
+    </section>
+
+    <!-- Sub-Tabs Row -->
+    <div class="tabs-row">
+        <div class="subtabs" role="tablist">
+            <button type="button" class="subtab-btn active" data-tab="statistics">Statistics</button>
+            <button type="button" class="subtab-btn" data-tab="summary">Summary</button>
+            <button type="button" class="subtab-btn" data-tab="detailed">Detailed</button>
+        </div>
+        <span class="badge badge-completed">Completed Only</span>
     </div>
 
-    <form method="GET" style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-        <input type="hidden" name="range" value="custom">
-        <input type="date" name="start" value="<?= htmlspecialchars($start_date) ?>" class="form-control" style="width:auto; padding:6px;">
-        <span>to</span>
-        <input type="date" name="end" value="<?= htmlspecialchars($end_date) ?>" class="form-control" style="width:auto; padding:6px;">
-        <button type="submit" class="btn btn-outline btn-sm">Apply</button>
-    </form>
-</div>
+    <!-- TAB 1: STATISTICS (Default) -->
+    <section id="tab-statistics" class="tab-panel active">
+        <div class="charts-grid">
+            <div class="card chart-card">
+                <div class="mono-label">REVENUE BY DATE</div>
+                <h3>Daily Sales Trend (₱)</h3>
+                <div class="chart-canvas-wrap">
+                    <canvas id="dailySalesChart"></canvas>
+                </div>
+            </div>
 
-<!-- 3 Sub-Tabs -->
-<div style="display:flex; gap:8px; margin-bottom:20px;">
-    <button type="button" id="btnStats" class="btn btn-primary btn-sm" onclick="showTab('stats')">Statistics</button>
-    <button type="button" id="btnSummary" class="btn btn-outline btn-sm" onclick="showTab('summary')">Summary</button>
-    <button type="button" id="btnDetailed" class="btn btn-outline btn-sm" onclick="showTab('detailed')">Detailed</button>
-</div>
-
-<!-- TAB 1: STATISTICS (Default) -->
-<div id="tabStats">
-    <div class="grid" style="margin-bottom:20px;">
-        <div class="card">
-            <p style="color:var(--muted); font-size:0.88rem;">Total Sales</p>
-            <h2 style="color:var(--primary);">₱<?= number_format($kpi['total_sales'], 2) ?></h2>
+            <div class="card chart-card">
+                <div class="mono-label">MENU PERFORMANCE</div>
+                <h3>Top Selling Items (Qty)</h3>
+                <div class="chart-canvas-wrap">
+                    <canvas id="topItemsChart"></canvas>
+                </div>
+            </div>
         </div>
-        <div class="card">
-            <p style="color:var(--muted); font-size:0.88rem;">Total Orders</p>
-            <h2><?= (int)$kpi['total_orders'] ?></h2>
-        </div>
-        <div class="card">
-            <p style="color:var(--muted); font-size:0.88rem;">Best-Selling Item</p>
-            <h2 style="color:var(--accent); font-size:1.3rem;"><?= htmlspecialchars($best_seller) ?></h2>
-        </div>
-    </div>
+    </section>
 
-    <div class="card">
-        <h3 style="margin-bottom:14px;">Items Sold Breakdown</h3>
-        <?php if (empty($chart_labels)): ?>
-            <p style="color:var(--muted);">Walang sales data sa napiling date range.</p>
-        <?php else: ?>
-            <canvas id="salesChart" height="110"></canvas>
-        <?php endif; ?>
-    </div>
-</div>
-
-<!-- TAB 2: SUMMARY TABLE -->
-<div id="tabSummary" style="display:none;">
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Item Name</th>
-                    <th>Total Qty Sold</th>
-                    <th>Total Revenue</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (empty($summary_rows)): ?>
-                    <tr><td colspan="3" style="text-align:center; color:var(--muted);">No data found.</td></tr>
-                <?php else: ?>
-                    <?php foreach ($summary_rows as $sr): ?>
+    <!-- TAB 2: SUMMARY -->
+    <section id="tab-summary" class="tab-panel">
+        <div class="card" style="padding: 16px;">
+            <div class="mono-label">PER-DAY BREAKDOWN</div>
+            <h3>Sales Summary</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
                         <tr>
-                            <td><strong><?= htmlspecialchars($sr['item_name']) ?></strong></td>
-                            <td><?= $sr['total_qty'] ?></td>
-                            <td><strong>₱<?= number_format($sr['total_rev'], 2) ?></strong></td>
+                            <th>Date</th>
+                            <th>Completed Orders</th>
+                            <th>Total Sales</th>
                         </tr>
-                    <?php endforeach; ?>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
-</div>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($summaryRows)): ?>
+                            <tr>
+                                <td colspan="3" class="text-muted">No completed sales recorded for this date range.</td>
+                            </tr>
+                        <?php else: ?>
+                            <?php foreach ($summaryRows as $row): ?>
+                                <tr>
+                                    <td><?= htmlspecialchars($row['sales_date']) ?></td>
+                                    <td><?= (int)$row['total_orders'] ?></td>
+                                    <td><strong>₱<?= number_format((float)$row['total_sales'], 2) ?></strong></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 
-<!-- TAB 3: DETAILED TABLE -->
-<div id="tabDetailed" style="display:none;">
-    <div class="table-wrap">
-        <table>
-            <thead>
-                <tr>
-                    <th>Order ID</th>
-                    <th>Buyer Name</th>
-                    <th>Pickup Time</th>
-                    <th>Payment</th>
-                    <th>Status</th>
-                    <th>Total</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php if (mysqli_num_rows($detRes) === 0): ?>
-                    <tr><td colspan="6" style="text-align:center; color:var(--muted);">No orders found.</td></tr>
-                <?php else: ?>
-                    <?php while ($dr = mysqli_fetch_assoc($detRes)): ?>
+    <!-- TAB 3: DETAILED -->
+    <section id="tab-detailed" class="tab-panel">
+        <div class="card" style="padding: 16px;">
+            <div class="mono-label">TRANSACTION LOG</div>
+            <h3>Detailed Completed Orders</h3>
+            <div class="table-wrap">
+                <table>
+                    <thead>
                         <tr>
-                            <td><strong><?= htmlspecialchars($dr['order_code']) ?></strong></td>
-                            <td><?= htmlspecialchars($dr['buyer_name']) ?></td>
-                            <td><?= date('h:i A', strtotime($dr['pickup_time'])) ?></td>
-                            <td><?= htmlspecialchars($dr['payment_status']) ?></td>
-                            <td><?= htmlspecialchars($dr['order_status']) ?></td>
-                            <td><strong>₱<?= number_format($dr['total_amount'], 2) ?></strong></td>
+                            <th>Order Code</th>
+                            <th>Buyer Name</th>
+                            <th>Pickup Time</th>
+                            <th>Payment Method</th>
+                            <th>Status</th>
+                            <th>Total Amount</th>
                         </tr>
-                    <?php endwhile; ?>
-                <?php endif; ?>
-            </tbody>
-        </table>
-    </div>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($detailedRows)): ?>
+                            <tr>
+                                <td colspan="6" class="text-muted">No completed orders found for this date range.</td>
+                            </tr>
+                        <?php else: ?>
+                            <?php foreach ($detailedRows as $row): ?>
+                                <tr>
+                                    <td><span class="mono-label" style="color: #8E161D;"><?= htmlspecialchars($row['order_code']) ?></span></td>
+                                    <td><?= htmlspecialchars($row['buyer_name']) ?></td>
+                                    <td><?= htmlspecialchars($row['pickup_time']) ?></td>
+                                    <td><?= htmlspecialchars($row['payment_method']) ?></td>
+                                    <td><span class="badge badge-ready"><?= htmlspecialchars($row['order_status']) ?></span></td>
+                                    <td><strong>₱<?= number_format((float)$row['total_amount'], 2) ?></strong></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-function showTab(tab) {
-    document.getElementById('tabStats').style.display = (tab === 'stats') ? 'block' : 'none';
-    document.getElementById('tabSummary').style.display = (tab === 'summary') ? 'block' : 'none';
-    document.getElementById('tabDetailed').style.display = (tab === 'detailed') ? 'block' : 'none';
+    const subtabBtns = document.querySelectorAll('.stats-page .subtab-btn');
+    const tabPanels = document.querySelectorAll('.stats-page .tab-panel');
 
-    document.getElementById('btnStats').className = (tab === 'stats') ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
-    document.getElementById('btnSummary').className = (tab === 'summary') ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
-    document.getElementById('btnDetailed').className = (tab === 'detailed') ? 'btn btn-primary btn-sm' : 'btn btn-outline btn-sm';
-}
+    subtabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+            const target = btn.dataset.tab;
+            subtabBtns.forEach(b => b.classList.remove('active'));
+            tabPanels.forEach(p => p.classList.remove('active'));
 
-<?php if (!empty($chart_labels)): ?>
-new Chart(document.getElementById('salesChart'), {
-    type: 'bar',
-    data: {
-        labels: <?= json_encode($chart_labels) ?>,
-        datasets: [{
-            label: 'Quantity Sold',
-            data: <?= json_encode($chart_data) ?>,
-            backgroundColor: '#930400',
-            borderRadius: 6
-        }]
-    },
-    options: {
-        responsive: true,
-        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-    }
-});
-<?php endif; ?>
+            btn.classList.add('active');
+            document.getElementById('tab-' + target).classList.add('active');
+        });
+    });
+
+    const redFill = '#8E161D';
+    const redBorder = '#680D13';
+    const blueFill = '#1D4ED8';
+    const blueBorder = '#1E3A8A';
+
+    new Chart(document.getElementById('dailySalesChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: <?= json_encode($salesLabels) ?>,
+            datasets: [{
+                label: 'Total Sales (₱)',
+                data: <?= json_encode($salesValues) ?>,
+                backgroundColor: redFill,
+                borderColor: redBorder,
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: { y: { beginAtZero: true } }
+        }
+    });
+
+    new Chart(document.getElementById('topItemsChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+            labels: <?= json_encode($itemLabels) ?>,
+            datasets: [{
+                label: 'Quantity Sold',
+                data: <?= json_encode($itemQtyValues) ?>,
+                backgroundColor: blueFill,
+                borderColor: blueBorder,
+                borderWidth: 1,
+                borderRadius: 5
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            indexAxis: 'y',
+            plugins: { legend: { display: false } },
+            scales: { x: { beginAtZero: true, ticks: { stepSize: 1 } } }
+        }
+    });
 </script>
 
 <?php include '../includes/footer.php'; ?>

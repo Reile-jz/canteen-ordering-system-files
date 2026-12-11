@@ -96,6 +96,16 @@ function switchAuthTab(tab) {
     document.getElementById('tabSignup').className = isLogin ? 'btn btn-outline btn-sm' : 'btn btn-primary btn-sm';
 }
 
+/* Dito kusang pinapawala yung mga alert boxes pagkatapos ng 3.5 seconds
+   para hindi nakatambak sa UI ng buyer at seller. */
+document.querySelectorAll('.alert').forEach(function (alertBox) {
+    setTimeout(function () {
+        alertBox.style.transition = 'opacity 0.4s ease';
+        alertBox.style.opacity = '0';
+        setTimeout(function () { alertBox.remove(); }, 400);
+    }, 3500);
+});
+
 /* toggle mobile/tablet hamburger navigation drawer */
 (function () {
     var toggle = document.querySelector('.nav-toggle');

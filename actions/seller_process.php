@@ -52,12 +52,21 @@ if ($action === 'update_order_status') {
     $allowed = ['Pending', 'Preparing', 'Ready', 'Completed', 'Cancelled'];
 
     if (in_array($new_status, $allowed)) {
+        // Basahin muna ang lumang status: kailangan ito para hindi maibalik ng doble ang stock
+        // kapag pinindot ulit ang Cancelled sa bagong status dropdown.
+        $oldStmt = mysqli_prepare($conn, "SELECT order_status FROM orders WHERE id = ? AND shop_id = ?");
+        mysqli_stmt_bind_param($oldStmt, "ii", $order_id, $shop_id);
+        mysqli_stmt_execute($oldStmt);
+        $oldRow = mysqli_fetch_assoc(mysqli_stmt_get_result($oldStmt));
+        $old_status = $oldRow['order_status'] ?? null;
+
         $stmt = mysqli_prepare($conn, "UPDATE orders SET order_status = ? WHERE id = ? AND shop_id = ?");
         mysqli_stmt_bind_param($stmt, "sii", $new_status, $order_id, $shop_id);
         mysqli_stmt_execute($stmt);
 
         // Kung kinancel ng seller, ibalik ang stock
-        if ($new_status === 'Cancelled') {
+        // (pero isang beses lang: hindi na ibabalik kung Cancelled na talaga ito dati)
+        if ($new_status === 'Cancelled' && $old_status !== 'Cancelled') {
             $itemsRes = mysqli_query($conn, "SELECT item_id, quantity FROM order_items WHERE order_id = " . $order_id);
             $restock = mysqli_prepare($conn, "UPDATE shop_items SET stock = stock + ? WHERE id = ? AND shop_id = ?");
             while ($row = mysqli_fetch_assoc($itemsRes)) {
@@ -192,5 +201,36 @@ if ($action === 'update_stock') {
     mysqli_stmt_execute($stmt);
     $_SESSION['success'] = "Stock updated!";
     header("Location: " . BASE_URL . "seller/manage.php");
+    exit;
+}
+
+// ==========================================
+// 9. MARK INQUIRY AS PROCESSED
+// ==========================================
+// Dito nangyayare pag pinindot ni seller yung check button sa Inquiries tab.
+// Pinapalitan niya yung status from 'pending' to 'processed' para lumipat sa Processed section.
+if ($action === 'mark_inquiry_processed') {
+    $inquiry_id = (int)($_POST['inquiry_id'] ?? 0);
+    $stmt = mysqli_prepare($conn, "UPDATE inquiries SET status = 'processed' WHERE id = ? AND shop_id = ?");
+    mysqli_stmt_bind_param($stmt, "ii", $inquiry_id, $shop_id);
+    mysqli_stmt_execute($stmt);
+    $_SESSION['success'] = "Inquiry marked as processed.";
+    header("Location: " . BASE_URL . "seller/inquiries.php");
+    exit;
+}
+
+// ==========================================
+// 10. DELETE ORDER
+// ==========================================
+// Dito nabubura yung order kapag pinindot ni seller yung Delete sa Orders table.
+// Shop-scoped siya (AND shop_id = ?) para hindi mabura ng isang seller yung order ng ibang stall.
+// Yung mga order_items ay kusang nabubura din dahil ON DELETE CASCADE ang foreign key nila.
+if ($action === 'delete_order') {
+    $order_id = (int)($_POST['order_id'] ?? 0);
+    $stmt = mysqli_prepare($conn, "DELETE FROM orders WHERE id = ? AND shop_id = ?");
+    mysqli_stmt_bind_param($stmt, "ii", $order_id, $shop_id);
+    mysqli_stmt_execute($stmt);
+    $_SESSION['success'] = "Order deleted.";
+    header("Location: " . BASE_URL . "seller/orders.php");
     exit;
 }

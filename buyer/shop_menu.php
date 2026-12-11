@@ -16,6 +16,13 @@ if (!$shop) {
     exit;
 }
 
+// Dito chine-check kung sarado yung shop; pag closed, bawal pumasok at ibabalik sa Home.
+if (!$shop['is_open']) {
+    $_SESSION['error'] = "This shop is currently closed. Please try again later.";
+    header("Location: " . BASE_URL . "index.php");
+    exit;
+}
+
 $page_title = $shop['shop_name'] . " Menu - QCU C.O.S.T.";
 /* the shop2 front-end stylesheet, loaded for this page only */
 $extra_css = ['css/shop.css'];
@@ -93,7 +100,8 @@ $start_view = ($selected_cat !== 'All' || $nav_from_action) ? 'menu' : 'overview
 
 </div>
 
-<div class="shop-views" data-start-view="<?= $start_view ?>">
+<!-- Nilagyan natin ng data-shop-open para mabasa ng polling kung biglang nagsara yung stall -->
+<div class="shop-views" data-start-view="<?= $start_view ?>" data-shop-open="<?= (int)$shop['is_open'] ?>">
 
     <!-- ---------------------------------------------------------------
          VIEW: OVERVIEW (shop2's first screen)
@@ -105,9 +113,9 @@ $start_view = ($selected_cat !== 'All' || $nav_from_action) ? 'menu' : 'overview
                 <div class="overview-top">
                     <p class="eyebrow">Your campus lunch stop</p>
                     <?php if ($shop['is_open']): ?>
-                        <span class="open-pill"><span class="dot" aria-hidden="true"></span>Open now</span>
+                        <span id="overviewOpenPill" class="open-pill"><span class="dot" aria-hidden="true"></span>Open now</span>
                     <?php else: ?>
-                        <span class="open-pill is-closed"><span class="dot" aria-hidden="true"></span>Closed</span>
+                        <span id="overviewOpenPill" class="open-pill is-closed"><span class="dot" aria-hidden="true"></span>Closed</span>
                     <?php endif; ?>
                 </div>
                 <h1 class="display">Good food. Between classes.</h1>
@@ -152,17 +160,26 @@ $start_view = ($selected_cat !== 'All' || $nav_from_action) ? 'menu' : 'overview
             </section>
         </div>
 
-        <div class="wrap">
+        <div class="wrap" id="otherShopsBox">
             <?php if (mysqli_num_rows($otherShopsRes) > 0): ?>
                 <section class="more-shops">
                     <h2 class="h2">More canteen shops</h2>
                     <div class="shop-options">
                         <?php while ($other = mysqli_fetch_assoc($otherShopsRes)): ?>
-                            <a href="<?= BASE_URL ?>buyer/shop_menu.php?shop_id=<?= (int) $other['id'] ?>">
-                                <span class="label">Shop #<?= (int) $other['id'] ?></span>
-                                <h3><?= htmlspecialchars($other['shop_name']) ?></h3>
-                                <span class="soon<?= $other['is_open'] ? '' : ' is-closed' ?>"><?= $other['is_open'] ? 'Open now' : 'Closed' ?></span>
-                            </a>
+                            <?php if ($other['is_open']): ?>
+                                <a href="<?= BASE_URL ?>buyer/shop_menu.php?shop_id=<?= (int) $other['id'] ?>">
+                                    <span class="label">Shop #<?= (int) $other['id'] ?></span>
+                                    <h3><?= htmlspecialchars($other['shop_name']) ?></h3>
+                                    <span class="soon">Open now</span>
+                                </a>
+                            <?php else: ?>
+                                <!-- Saradong stall: hindi clickable para hindi makapasok ang buyer -->
+                                <div style="opacity:0.6; cursor:not-allowed; padding:18px; border:1px solid var(--border); border-radius:12px;">
+                                    <span class="label">Shop #<?= (int) $other['id'] ?></span>
+                                    <h3><?= htmlspecialchars($other['shop_name']) ?></h3>
+                                    <span class="soon is-closed">Closed</span>
+                                </div>
+                            <?php endif; ?>
                         <?php endwhile; ?>
                     </div>
                 </section>
@@ -185,9 +202,9 @@ $start_view = ($selected_cat !== 'All' || $nav_from_action) ? 'menu' : 'overview
                     <h1 class="display" id="menu-title">The menu</h1>
                 </div>
                 <?php if ($shop['is_open']): ?>
-                    <span class="open-pill"><span class="dot" aria-hidden="true"></span>Open now</span>
+                    <span id="menuOpenPill" class="open-pill"><span class="dot" aria-hidden="true"></span>Open now</span>
                 <?php else: ?>
-                    <span class="open-pill is-closed"><span class="dot" aria-hidden="true"></span>Closed</span>
+                    <span id="menuOpenPill" class="open-pill is-closed"><span class="dot" aria-hidden="true"></span>Closed</span>
                 <?php endif; ?>
             </div>
             <p class="lead"><?= htmlspecialchars($shop['description'] ?? '') ?></p>
@@ -315,9 +332,23 @@ setInterval(() => {
     }
 
     fetch(window.location.href)
-        .then(res => res.text())
+        .then(res => {
+            // Pag na-redirect na sa index.php kasi sarado yung shop, sundan na agad papuntang Home
+            if (res.redirected && res.url.includes('index.php')) {
+                window.location.href = '<?= BASE_URL ?>index.php?shop_closed=1';
+                return null;
+            }
+            return res.text();
+        })
         .then(html => {
+            if (!html) return;
             const doc = new DOMParser().parseFromString(html, 'text/html');
+
+            const freshShell = doc.querySelector('.shop-views');
+            if (freshShell && freshShell.dataset.shopOpen === '0') {
+                window.location.href = '<?= BASE_URL ?>index.php?shop_closed=1';
+                return;
+            }
 
             const freshHeader = doc.getElementById('shopHeader');
             const currentHeader = document.getElementById('shopHeader');
@@ -325,10 +356,13 @@ setInterval(() => {
                 currentHeader.innerHTML = freshHeader.innerHTML;
             }
 
-            const freshGrid = doc.getElementById('menuGrid');
-            if (freshGrid && grid && grid.innerHTML !== freshGrid.innerHTML) {
-                grid.innerHTML = freshGrid.innerHTML;
-            }
+            ['overviewOpenPill', 'menuOpenPill', 'otherShopsBox', 'menuGrid'].forEach(id => {
+                const fresh = doc.getElementById(id);
+                const current = document.getElementById(id);
+                if (fresh && current && current.innerHTML !== fresh.innerHTML) {
+                    current.innerHTML = fresh.innerHTML;
+                }
+            });
         });
 }, 2000);
 </script>

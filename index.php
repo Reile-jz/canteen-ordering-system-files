@@ -2,6 +2,11 @@
 require_once 'includes/dbh.php';
 /** @var mysqli $conn */
 
+// Pag galing sa shop_menu.php dahil biglang nagsara yung stall, lalabas agad itong alert.
+if (isset($_GET['shop_closed'])) {
+    $_SESSION['error'] = "This shop is currently closed. Please try again later.";
+}
+
 $page_title = "Welcome - QCU C.O.S.T.";
 
 /* the unified Home stylesheet — loaded for this page only */
@@ -11,6 +16,25 @@ include 'includes/navbar.php';
 
 /* live shop list for the "Choose a Shop" cards (same query as before) */
 $shops_res = mysqli_query($conn, "SELECT * FROM shops ORDER BY id ASC");
+
+// Kunin lahat ng shops para sa "For" dropdown ng Contact form
+$contact_shops_res = mysqli_query($conn, "SELECT id, shop_name FROM shops ORDER BY id ASC");
+
+// Pag naka-login as buyer, kunin yung real name at email niya sa DB para i-autofill sa Contact form.
+$is_buyer_logged_in = isset($_SESSION['user_id']) && ($_SESSION['role'] ?? '') === 'buyer';
+$buyer_name = '';
+$buyer_email = '';
+if ($is_buyer_logged_in) {
+    $uStmt = mysqli_prepare($conn, "SELECT full_name, email FROM users WHERE id = ?");
+    $uid = (int)$_SESSION['user_id'];
+    mysqli_stmt_bind_param($uStmt, "i", $uid);
+    mysqli_stmt_execute($uStmt);
+    $uRow = mysqli_fetch_assoc(mysqli_stmt_get_result($uStmt));
+    if ($uRow) {
+        $buyer_name = $uRow['full_name'];
+        $buyer_email = $uRow['email'];
+    }
+}
 ?>
 
 <!-- ==========================================================================
@@ -49,7 +73,8 @@ $shops_res = mysqli_query($conn, "SELECT * FROM shops ORDER BY id ASC");
            <hr class= "lineee anim">
       </div>
 
-        <div class="sbcards">
+        <!-- Nilagyan natin ng id="stallsGrid" para ma-refresh ng 2-second polling yung Open/Closed pill at button -->
+        <div id="stallsGrid" class="sbcards">
             <?php while ($shop = mysqli_fetch_assoc($shops_res)): ?>
                 <?php
                 /* photo for the card: shop1.jpg / shop2.jpg, with a safe fallback */
@@ -72,8 +97,14 @@ $shops_res = mysqli_query($conn, "SELECT * FROM shops ORDER BY id ASC");
                             <h3><?= htmlspecialchars($shop['shop_name']) ?></h3>
                             <p class="sbcard-desc"><?= htmlspecialchars($shop['description'] ?? '') ?></p>
                         </div>
-                        <!-- goes to the real menu of that shop -->
-                        <a class="anim" href="<?= BASE_URL ?>buyer/shop_menu.php?shop_id=<?= (int) $shop['id'] ?>"> <button class="btn-m">View Menu</button></a>
+                        <!-- Pag Open, pwede pindutin yung View Menu; pag Closed, naka-disable para di mapasok -->
+                        <?php if ($shop['is_open']): ?>
+                            <!-- goes to the real menu of that shop -->
+                            <a class="anim" href="<?= BASE_URL ?>buyer/shop_menu.php?shop_id=<?= (int) $shop['id'] ?>"> <button class="btn-m">View Menu</button></a>
+                        <?php else: ?>
+                            <!-- Bawal pumasok sa saradong stall, kaya disabled button na lang ang ipapakita -->
+                            <button class="btn-m" disabled style="opacity:0.55; cursor:not-allowed;">Closed</button>
+                        <?php endif; ?>
                     </div>
                </div>
             <?php endwhile; ?>
@@ -212,27 +243,40 @@ $shops_res = mysqli_query($conn, "SELECT * FROM shops ORDER BY id ASC");
 
         <h3>Send Us a Message</h3>
 
-        <form onsubmit="sendInquiry(event)">
+        <?php if (!$is_buyer_logged_in): ?>
+            <!-- Pag hindi pa naka-login, hindi makikita yung form at may button papuntang Login popup -->
+            <p style="color:var(--muted); margin:14px 0 18px;">
+                Please log in to your student account first to send an inquiry to a canteen.
+            </p>
+            <button type="button" class="btn btn-primary"
+                onclick="openAuthModal('login', '<?= BASE_URL ?>index.php#contact')">
+                Log in to Send Message
+            </button>
+        <?php else: ?>
+            <!-- Pag logged in na, naka-autofill at readonly yung Name & Email, tapos pipili na lang ng Canteen sa "For" -->
+            <form action="<?= BASE_URL ?>actions/contact_process.php" method="POST">
+                <label>Full Name</label>
+                <input type="text" value="<?= htmlspecialchars($buyer_name) ?>" readonly
+                    style="background:#f3f4f6; color:#4b5563; cursor:not-allowed;">
 
-    <label>Full Name</label>
-    <input type="text" id="inq-name">
+                <label>Email Address</label>
+                <input type="email" value="<?= htmlspecialchars($buyer_email) ?>" readonly
+                    style="background:#f3f4f6; color:#4b5563; cursor:not-allowed;">
 
-    <label>Email Address</label>
-    <input type="email" id="inq-email">
+                <label>For</label>
+                <select name="shop_id" required style="width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:8px; margin-bottom:14px; background:#fff;">
+                    <option value="" disabled selected>Select a Canteen</option>
+                    <?php while ($cs = mysqli_fetch_assoc($contact_shops_res)): ?>
+                        <option value="<?= (int)$cs['id'] ?>"><?= htmlspecialchars($cs['shop_name']) ?></option>
+                    <?php endwhile; ?>
+                </select>
 
-    <label>Subject</label>
-    <input type="text" id="inq-subject">
+                <label>Message</label>
+                <textarea name="message" rows="5" placeholder="Write your question or concern here..." required></textarea>
 
-    <label>Message</label>
-    <textarea rows="5" id="inq-message"></textarea>
-
-    <button type="submit">
-        Send Message
-    </button>
-
-</form>
-
-<div id="inquiry-result"></div>
+                <button type="submit">Send Message</button>
+            </form>
+        <?php endif; ?>
 
     </div>
 
@@ -275,6 +319,28 @@ $shops_res = mysqli_query($conn, "SELECT * FROM shops ORDER BY id ASC");
 
 </div>
 
+<script>
+// Sinasabi nito sa home.js kung naka-login na as buyer para alam niya kung bubuksan yung login popup pag pinindot ang Contact.
+window.IS_BUYER_LOGGED_IN = <?= $is_buyer_logged_in ? 'true' : 'false' ?>;
+window.COST_BASE_URL = <?= json_encode(BASE_URL) ?>;
+</script>
 <script src="<?= BASE_URL ?>js/home.js"></script>
+
+<script>
+// Nagche-check every 2 seconds para mag-update yung Open Now / Closed pill at View Menu button sa Home page.
+setInterval(() => {
+    if (document.hidden) return;
+    fetch(window.location.href)
+        .then(res => res.text())
+        .then(html => {
+            const doc = new DOMParser().parseFromString(html, 'text/html');
+            const fresh = doc.getElementById('stallsGrid');
+            const current = document.getElementById('stallsGrid');
+            if (fresh && current && current.innerHTML !== fresh.innerHTML) {
+                current.innerHTML = fresh.innerHTML;
+            }
+        });
+}, 2000);
+</script>
 
 <?php include 'includes/footer.php'; ?>

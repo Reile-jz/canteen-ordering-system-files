@@ -68,6 +68,22 @@ CREATE TABLE order_items (
 ) ENGINE=InnoDB;
 
 -- ==========================================
+-- INQUIRIES (buyer -> seller messages, read by seller/inquiries.php)
+-- ==========================================
+CREATE TABLE IF NOT EXISTS inquiries (
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,                 -- buyer account that sent the message
+    shop_id INT NOT NULL,                 -- stall the message was sent to
+    sender_name VARCHAR(120) NOT NULL,    -- copied from users.full_name when sent
+    sender_email VARCHAR(160) NOT NULL,   -- copied from users.email when sent
+    message TEXT NOT NULL,
+    status ENUM('pending', 'processed') NOT NULL DEFAULT 'pending',
+    created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+    FOREIGN KEY (shop_id) REFERENCES shops(id) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ==========================================
 -- SEED DATA (Default password: "password")
 -- ==========================================
 
