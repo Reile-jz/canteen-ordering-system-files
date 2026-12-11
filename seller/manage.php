@@ -105,7 +105,10 @@ $itemsRes = mysqli_stmt_get_result($stmt);
                     </td>
                     <td>
                         <div style="display:flex; gap:6px;">
-                            <button type="button" class="btn btn-outline btn-sm" onclick='openEditModal(<?= json_encode($item) ?>)'>Edit</button>
+                            <?php /* JSON_HEX_APOS / JSON_HEX_QUOT keep apostrophes (e.g. "Chef's Special")
+                                     from breaking this single-quoted onclick attribute, and
+                                     htmlspecialchars keeps it a valid HTML attribute */ ?>
+                            <button type="button" class="btn btn-outline btn-sm" onclick='openEditModal(<?= htmlspecialchars(json_encode($item, JSON_HEX_APOS | JSON_HEX_QUOT), ENT_QUOTES, 'UTF-8') ?>)'>Edit</button>
                             <form action="<?= BASE_URL ?>actions/seller_process.php" method="POST" onsubmit="return confirm('Delete this dish?');">
                                 <input type="hidden" name="action" value="delete_item">
                                 <input type="hidden" name="item_id" value="<?= $item['id'] ?>">

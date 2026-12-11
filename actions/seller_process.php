@@ -18,7 +18,7 @@ function uploadDishImage($fileKey = 'image') {
     }
     $ext = strtolower(pathinfo($_FILES[$fileKey]['name'], PATHINFO_EXTENSION));
     if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'])) {
-        return false;
+        return 'invalid_type'; // wrong file type -> caller shows the "JPG/PNG/WEBP only" error
     }
     $dir = "../uploads/dishes/";
     if (!is_dir($dir)) {
@@ -28,7 +28,7 @@ function uploadDishImage($fileKey = 'image') {
     if (move_uploaded_file($_FILES[$fileKey]['tmp_name'], $dir . $filename)) {
         return $filename;
     }
-    return false;
+    return 'upload_failed'; // valid image, but saving it to disk failed -> its own error message
 }
 
 // ==========================================
@@ -97,8 +97,15 @@ if ($action === 'add_item') {
     $stock = (int)($_POST['stock'] ?? 0);
     // save optional uploaded dish image
     $image = uploadDishImage('image');
-    if ($image === false) {
+    if ($image === 'invalid_type') {
+        // wrong extension: tell the seller which formats are allowed
         $_SESSION['error'] = "JPG, PNG, o WEBP image lang ang pwede i-upload.";
+        header("Location: " . BASE_URL . "seller/manage.php");
+        exit;
+    }
+    if ($image === 'upload_failed') {
+        // valid image, but the server could not save it
+        $_SESSION['error'] = "Hindi na-save yung image sa server. Subukan ulit.";
         header("Location: " . BASE_URL . "seller/manage.php");
         exit;
     }
@@ -122,8 +129,15 @@ if ($action === 'edit_item') {
     $price = (float)($_POST['price'] ?? 0);
     // save optional replacement dish image; keep existing if none uploaded
     $image = uploadDishImage('image');
-    if ($image === false) {
+    if ($image === 'invalid_type') {
+        // wrong extension: tell the seller which formats are allowed
         $_SESSION['error'] = "JPG, PNG, o WEBP image lang ang pwede i-upload.";
+        header("Location: " . BASE_URL . "seller/manage.php");
+        exit;
+    }
+    if ($image === 'upload_failed') {
+        // valid image, but the server could not save it
+        $_SESSION['error'] = "Hindi na-save yung image sa server. Subukan ulit.";
         header("Location: " . BASE_URL . "seller/manage.php");
         exit;
     }

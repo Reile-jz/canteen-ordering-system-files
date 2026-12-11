@@ -108,7 +108,9 @@ $buyersRes = mysqli_query($conn, "
                                 <?php endif; ?>
                             </td>
                             <td>
-                                <form action="<?= BASE_URL ?>actions/admin_process.php" method="POST" onsubmit="return confirm('Remove seller <?= htmlspecialchars($s['full_name']) ?> and their stall?');">
+                                <?php /* addslashes escapes apostrophes for the single-quoted JS string,
+                                         htmlspecialchars keeps the attribute itself valid HTML */ ?>
+                                <form action="<?= BASE_URL ?>actions/admin_process.php" method="POST" onsubmit="return confirm('Remove seller <?= htmlspecialchars(addslashes($s['full_name']), ENT_QUOTES, 'UTF-8') ?> and their stall?');">
                                     <input type="hidden" name="action" value="remove_seller">
                                     <input type="hidden" name="tab" value="sellers">
                                     <input type="hidden" name="user_id" value="<?= (int)$s['id'] ?>">
@@ -166,7 +168,9 @@ $buyersRes = mysqli_query($conn, "
                             <td><?= htmlspecialchars($b['email']) ?></td>
                             <td><?= date('M d, Y', strtotime($b['created_at'])) ?></td>
                             <td>
-                                <form action="<?= BASE_URL ?>actions/admin_process.php" method="POST" onsubmit="return confirm('Remove buyer <?= htmlspecialchars($b['full_name']) ?>?');">
+                                <?php /* addslashes escapes apostrophes for the single-quoted JS string,
+                                         htmlspecialchars keeps the attribute itself valid HTML */ ?>
+                                <form action="<?= BASE_URL ?>actions/admin_process.php" method="POST" onsubmit="return confirm('Remove buyer <?= htmlspecialchars(addslashes($b['full_name']), ENT_QUOTES, 'UTF-8') ?>?');">
                                     <input type="hidden" name="action" value="remove_buyer">
                                     <input type="hidden" name="tab" value="buyers">
                                     <input type="hidden" name="user_id" value="<?= (int)$b['id'] ?>">
