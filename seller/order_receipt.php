@@ -2,141 +2,141 @@
 require_once '../includes/dbh.php';
 /** @var mysqli $conn */
 
+// Guard: only logged-in sellers can view/print their stall receipts
 if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'seller') {
     $_SESSION['error'] = "Seller access only.";
     header("Location: " . BASE_URL . "index.php");
     exit;
 }
 
+// Read the requested order id and the logged-in seller's shop id
+$order_id = (int)($_GET['order_id'] ?? 0);
 $shop_id = (int)$_SESSION['shop_id'];
-$filter = $_GET['status'] ?? 'All';
 
-// Kunin yung Open/Closed status ng shop
-$shopRes = mysqli_query($conn, "SELECT * FROM shops WHERE id = " . $shop_id);
-$shop = mysqli_fetch_assoc($shopRes);
-
-// Kunin yung orders ng shop na ito lang
-if ($filter !== 'All') {
-    $stmt = mysqli_prepare($conn, "SELECT o.*, u.full_name AS buyer_name FROM orders o JOIN users u ON o.buyer_id = u.id WHERE o.shop_id = ? AND o.order_status = ? ORDER BY o.created_at DESC");
-    mysqli_stmt_bind_param($stmt, "is", $shop_id, $filter);
-} else {
-    $stmt = mysqli_prepare($conn, "SELECT o.*, u.full_name AS buyer_name FROM orders o JOIN users u ON o.buyer_id = u.id WHERE o.shop_id = ? ORDER BY o.created_at DESC");
-    mysqli_stmt_bind_param($stmt, "i", $shop_id);
-}
+// Fetch the single order scoped to this seller's shop
+$stmt = mysqli_prepare($conn, "
+    SELECT o.*, s.shop_name, u.full_name AS buyer_name
+    FROM orders o
+    JOIN shops s ON o.shop_id = s.id
+    JOIN users u ON o.buyer_id = u.id
+    WHERE o.id = ? AND o.shop_id = ?
+");
+mysqli_stmt_bind_param($stmt, "ii", $order_id, $shop_id);
 mysqli_stmt_execute($stmt);
-$ordersRes = mysqli_stmt_get_result($stmt);
+$order = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
 
-$page_title = "Seller Orders - " . $shop['shop_name'];
+// Redirect back to orders list if order does not exist or belongs to another stall
+if (!$order) {
+    $_SESSION['error'] = "Hindi mahanap ang order receipt.";
+    header("Location: " . BASE_URL . "seller/orders.php");
+    exit;
+}
+
+// Fetch itemized order lines using a prepared statement
+$itemStmt = mysqli_prepare($conn, "SELECT * FROM order_items WHERE order_id = ?");
+mysqli_stmt_bind_param($itemStmt, "i", $order_id);
+mysqli_stmt_execute($itemStmt);
+$itemsRes = mysqli_stmt_get_result($itemStmt);
+
+$page_title = "Print Receipt - " . $order['order_code'];
 include '../includes/navbar.php';
-
-$statuses = ['All', 'Pending', 'Preparing', 'Ready', 'Completed', 'Cancelled'];
 ?>
 
-<div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
-    <div>
-        <h1><?= htmlspecialchars($shop['shop_name']) ?> - Orders</h1>
-        <p style="color: var(--muted); font-size:0.9rem;">I-manage ang incoming orders at i-verify ang payments dito.</p>
+<!-- Hide site chrome during browser printing so only the receipt card prints -->
+<style>
+@media print {
+    body {
+        background: #fff !important;
+    }
+    .navbar,
+    .endd,
+    .no-print,
+    .modal-backdrop {
+        display: none !important;
+    }
+    .container {
+        margin: 0 !important;
+        padding: 0 !important;
+        max-width: 100% !important;
+    }
+    #receiptCard {
+        box-shadow: none !important;
+        border: 1px solid #ccc !important;
+        margin: 0 auto !important;
+    }
+}
+</style>
+
+<div style="max-width: 560px; margin: 0 auto;">
+    <!-- Top action bar (hidden when printing) -->
+    <div class="no-print" style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:14px;">
+        <a href="<?= BASE_URL ?>seller/orders.php" class="btn btn-outline btn-sm">&larr; Back to Orders</a>
+        <div style="display:flex; gap:8px;">
+            <button type="button" onclick="downloadReceipt()" class="btn btn-outline btn-sm">Save as Image (PNG)</button>
+            <button type="button" onclick="window.print()" class="btn btn-primary btn-sm">Print Receipt</button>
+        </div>
     </div>
 
-    <!-- Toggle kung Open o Closed ang stall -->
-    <form action="<?= BASE_URL ?>actions/seller_process.php" method="POST">
-        <input type="hidden" name="action" value="toggle_shop">
-        <button type="submit" class="btn <?= $shop['is_open'] ? 'btn-success' : 'btn-danger' ?> btn-sm">
-            Stall Status: <?= $shop['is_open'] ? 'OPEN (Click to Close)' : 'CLOSED (Click to Open)' ?>
-        </button>
-    </form>
+    <!-- Printable / downloadable receipt card -->
+    <div class="card" id="receiptCard" style="background:#fff;">
+        <div style="text-align:center; border-bottom:1px dashed var(--border); padding-bottom:16px; margin-bottom:16px;">
+            <h2 style="color: var(--primary);">QCU C.O.S.T. Receipt</h2>
+            <p style="font-size:1.1rem; font-weight:700; margin-top:4px;"><?= htmlspecialchars($order['order_code']) ?></p>
+            <p style="color: var(--muted); font-size:0.85rem;"><?= date('M d, Y h:i A', strtotime($order['created_at'])) ?></p>
+        </div>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px; font-size:0.9rem; margin-bottom:18px;">
+            <div><strong>Stall:</strong> <?= htmlspecialchars($order['shop_name']) ?></div>
+            <div><strong>Buyer:</strong> <?= htmlspecialchars($order['buyer_name']) ?></div>
+            <div><strong>Pickup Time:</strong> <?= date('h:i A', strtotime($order['pickup_time'])) ?></div>
+            <div><strong>Order Status:</strong> <?= htmlspecialchars($order['order_status']) ?></div>
+            <div><strong>Payment:</strong> <?= htmlspecialchars($order['payment_method']) ?></div>
+            <div><strong>Pay Status:</strong> <?= htmlspecialchars($order['payment_status']) ?></div>
+        </div>
+
+        <table style="margin-bottom:16px;">
+            <thead>
+                <tr>
+                    <th>Item</th>
+                    <th>Qty</th>
+                    <th>Subtotal</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php while ($row = mysqli_fetch_assoc($itemsRes)): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($row['item_name']) ?></td>
+                        <td><?= (int)$row['quantity'] ?></td>
+                        <td>₱<?= number_format($row['subtotal'], 2) ?></td>
+                    </tr>
+                <?php endwhile; ?>
+            </tbody>
+        </table>
+
+        <div style="display:flex; justify-content:space-between; font-size:1.2rem; padding-top:8px; border-top:2px solid var(--border);">
+            <strong>TOTAL</strong>
+            <strong style="color: var(--primary);">₱<?= number_format($order['total_amount'], 2) ?></strong>
+        </div>
+    </div>
 </div>
 
-<!-- Status Filter Tabs -->
-<div style="display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;">
-    <?php foreach ($statuses as $st): ?>
-        <a href="?status=<?= $st ?>" class="btn btn-sm <?= $filter === $st ? 'btn-primary' : 'btn-outline' ?>">
-            <?= $st ?>
-        </a>
-    <?php endforeach; ?>
-</div>
+<!-- PNG export + automatic print dialog on page load -->
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script>
+function downloadReceipt() {
+    const card = document.getElementById('receiptCard');
+    html2canvas(card, { scale: 2, backgroundColor: '#ffffff' }).then(canvas => {
+        const link = document.createElement('a');
+        link.download = '<?= htmlspecialchars($order['order_code']) ?>.png';
+        link.href = canvas.toDataURL('image/png');
+        link.click();
+    });
+}
 
-<?php if (mysqli_num_rows($ordersRes) === 0): ?>
-    <div class="card" style="text-align:center; padding:40px;">
-        <p style="color:var(--muted);">Walang orders sa filter na ito.</p>
-    </div>
-<?php else: ?>
-    <div style="display:flex; flex-direction:column; gap:16px;">
-        <?php while ($order = mysqli_fetch_assoc($ordersRes)): ?>
-            <div class="card">
-                <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:12px; margin-bottom:12px;">
-                    <div>
-                        <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
-                            <h3><?= htmlspecialchars($order['order_code']) ?></h3>
-                            <span class="badge badge-info"><?= htmlspecialchars($order['order_status']) ?></span>
-                            <span class="badge <?= $order['payment_status'] === 'Paid' ? 'badge-success' : 'badge-warning' ?>">
-                                <?= htmlspecialchars($order['payment_method']) ?>: <?= htmlspecialchars($order['payment_status']) ?>
-                            </span>
-                        </div>
-                        <p style="font-size:0.9rem; color:var(--muted); margin-top:4px;">
-                            Buyer: <strong><?= htmlspecialchars($order['buyer_name']) ?></strong> &bull;
-                            Pickup: <strong><?= date('h:i A', strtotime($order['pickup_time'])) ?></strong> &bull;
-                            Total: <strong style="color:var(--primary);">₱<?= number_format($order['total_amount'], 2) ?></strong>
-                        </p>
-                    </div>
-
-                    <div style="display:flex; gap:8px; flex-wrap:wrap;">
-                        <!-- View Proof kung nag-upload sa E-Wallet -->
-                        <?php if (!empty($order['payment_proof'])): ?>
-                            <a href="<?= BASE_URL ?>uploads/proofs/<?= htmlspecialchars($order['payment_proof']) ?>" target="_blank" class="btn btn-outline btn-sm">
-                                View Proof
-                            </a>
-                        <?php endif; ?>
-
-                        <!-- Mark as Paid button -->
-                        <?php if ($order['payment_status'] !== 'Paid' && $order['order_status'] !== 'Cancelled'): ?>
-                            <form action="<?= BASE_URL ?>actions/seller_process.php" method="POST">
-                                <input type="hidden" name="action" value="verify_payment">
-                                <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
-                                <button type="submit" class="btn btn-success btn-sm">Mark as Paid</button>
-                            </form>
-                        <?php endif; ?>
-
-                        <a href="<?= BASE_URL ?>seller/order_receipt.php?order_id=<?= $order['id'] ?>" class="btn btn-outline btn-sm">
-                            Print Receipt
-                        </a>
-                    </div>
-                </div>
-
-                <!-- Action Buttons para ilipat ang Order Status -->
-                <div style="display:flex; gap:8px; flex-wrap:wrap; border-top:1px solid var(--border); padding-top:12px;">
-                    <?php if ($order['order_status'] === 'Pending'): ?>
-                        <form action="<?= BASE_URL ?>actions/seller_process.php" method="POST">
-                            <input type="hidden" name="action" value="update_order_status">
-                            <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
-                            <input type="hidden" name="new_status" value="Preparing">
-                            <button type="submit" class="btn btn-primary btn-sm">Move to Preparing</button>
-                        </form>
-                        <form action="<?= BASE_URL ?>actions/seller_process.php" method="POST" onsubmit="return confirm('Cancel this order?');">
-                            <input type="hidden" name="action" value="update_order_status">
-                            <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
-                            <input type="hidden" name="new_status" value="Cancelled">
-                            <button type="submit" class="btn btn-danger btn-sm">Cancel Order</button>
-                        </form>
-                    <?php elseif ($order['order_status'] === 'Preparing'): ?>
-                        <form action="<?= BASE_URL ?>actions/seller_process.php" method="POST">
-                            <input type="hidden" name="action" value="update_order_status">
-                            <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
-                            <input type="hidden" name="new_status" value="Ready">
-                            <button type="submit" class="btn btn-primary btn-sm">Mark as Ready for Pickup</button>
-                        </form>
-                    <?php elseif ($order['order_status'] === 'Ready'): ?>
-                        <form action="<?= BASE_URL ?>actions/seller_process.php" method="POST">
-                            <input type="hidden" name="action" value="update_order_status">
-                            <input type="hidden" name="order_id" value="<?= $order['id'] ?>">
-                            <input type="hidden" name="new_status" value="Completed">
-                            <button type="submit" class="btn btn-success btn-sm">Mark as Completed</button>
-                        </form>
-                    <?php endif; ?>
-                </div>
-            </div>
-        <?php endwhile; ?>
-    </div>
-<?php endif; ?>
+// Open print dialog automatically once the receipt renders
+window.addEventListener('load', () => {
+    setTimeout(() => window.print(), 250);
+});
+</script>
 
 <?php include '../includes/footer.php'; ?>
