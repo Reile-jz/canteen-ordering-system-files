@@ -140,6 +140,15 @@ if (!function_exists('statusBadge')) {
                     </a>
                 </li>
                 <li><a href="<?= BASE_URL ?>actions/logout.php" style="color: var(--wine);">Logout</a></li>
+            <?php elseif ($role === 'admin'): ?>
+                <!-- Admin links (same hero navbar + pill styling) -->
+                <li><a href="<?= BASE_URL ?>admin/dashboard.php"<?= $nav_script === 'dashboard.php' ? ' aria-current="page"' : '' ?>>Dashboard</a></li>
+                <li>
+                    <a href="<?= BASE_URL ?>admin/dashboard.php" class="login-btn" title="Admin Account">
+                        <i class="fa-solid fa-shield-halved"></i><span><?= htmlspecialchars($nav_first !== '' ? $nav_first : 'Admin') ?></span>
+                    </a>
+                </li>
+                <li><a href="<?= BASE_URL ?>actions/logout.php" style="color: var(--wine);">Logout</a></li>
             <?php else: ?>
                 <!-- Buyer / guest links — the unified Home order -->
                 <li><a href="<?= $nav_home_href ?>" data-nav="home"<?= $nav_is_home ? ' class="active"' : '' ?>>Home</a></li>

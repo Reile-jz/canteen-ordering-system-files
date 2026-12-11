@@ -112,7 +112,6 @@ $start_view = ($selected_cat !== 'All' || $nav_from_action) ? 'menu' : 'overview
                 </div>
                 <h1 class="display">Good food. Between classes.</h1>
                 <p class="lead"><?= htmlspecialchars($shop['description'] ?? '') ?> Order ahead, then show your order number at the counter when you pick up.</p>
-                <p class="rating"><span class="star" aria-hidden="true">★</span> <strong>4.8</strong> <span>120 reviews</span></p>
             </div>
 
             <figure class="overview-photo">
@@ -142,21 +141,6 @@ $start_view = ($selected_cat !== 'All' || $nav_from_action) ? 'menu' : 'overview
                 <img src="<?= BASE_URL ?>assets/images/canteen2.jpg" alt="Students seated in the QCU canteen" loading="lazy">
             </figure>
 
-            <section class="reviews" id="reviews">
-                <p class="eyebrow">Customer feedback</p>
-                <h2 class="h2">Ratings &amp; reviews</h2>
-                <details class="review-details">
-                    <summary>
-                        <span><strong class="avg">4.8<small>/5</small></strong> <span class="stars" aria-label="4.8 out of 5 stars">★★★★★</span></span>
-                        <span class="read">Read reviews <span aria-hidden="true">⌄</span></span>
-                    </summary>
-                    <article class="review"><p class="review-top"><strong>Alex M.</strong><span class="stars" aria-label="5 out of 5">★★★★★</span></p><p>“The Pork Sisig with Egg was flavorful, and the serving was satisfying.”</p></article>
-                    <article class="review"><p class="review-top"><strong>Jamie R.</strong><span class="stars" aria-label="5 out of 5">★★★★★</span></p><p>“Ordering ahead made pickup more convenient. The process was easy to follow.”</p></article>
-                    <article class="review"><p class="review-top"><strong>Morgan T.</strong><span class="stars" aria-label="4 out of 5">★★★★☆</span></p><p>“The iced tea was refreshing and paired well with the meal.”</p></article>
-                </details>
-                <p class="note">Sample ratings and reviews — replace with verified customer feedback before launch.</p>
-            </section>
-
             <section class="contact" id="contact">
                 <p class="eyebrow">Get in touch</p>
                 <h2 class="h2">Contact us</h2>
@@ -183,7 +167,7 @@ $start_view = ($selected_cat !== 'All' || $nav_from_action) ? 'menu' : 'overview
                     </div>
                 </section>
             <?php endif; ?>
-            <p class="preview-note">Sample ratings and reviews. Food images are illustrative.</p>
+            <p class="preview-note">Food images are illustrative.</p>
         </div>
 
     </section>
@@ -241,20 +225,27 @@ $start_view = ($selected_cat !== 'All' || $nav_from_action) ? 'menu' : 'overview
                     <?php $current_cat = $item['category'];
                 endif;
 
-                /* photo: the four sample shots from the shop2 build, picked by name */
-                $name_lc = strtolower($item['item_name']);
-                if (strpos($name_lc, 'egg') !== false || strpos($name_lc, 'sisig') !== false || strpos($name_lc, 'siomai') !== false) {
-                    $photo = 'sisig.jpg';
-                } elseif (strpos($name_lc, 'tea') !== false || strpos($name_lc, 'juice') !== false) {
-                    $photo = 'icetea.jpg';
-                } elseif (strpos($name_lc, 'shake') !== false || strpos($name_lc, 'mango') !== false) {
-                    $photo = 'mangoshake.jpg';
+                /* use seller-uploaded dish image when present, otherwise fall back to sample shots */
+                $uploaded_img = (!empty($item['image']) && file_exists(__DIR__ . '/../uploads/dishes/' . $item['image']))
+                    ? ('uploads/dishes/' . $item['image'])
+                    : null;
+                if ($uploaded_img === null) {
+                    $name_lc = strtolower($item['item_name']);
+                    if (strpos($name_lc, 'egg') !== false || strpos($name_lc, 'sisig') !== false || strpos($name_lc, 'siomai') !== false) {
+                        $photo = 'assets/images/sisig.jpg';
+                    } elseif (strpos($name_lc, 'tea') !== false || strpos($name_lc, 'juice') !== false) {
+                        $photo = 'assets/images/icetea.jpg';
+                    } elseif (strpos($name_lc, 'shake') !== false || strpos($name_lc, 'mango') !== false) {
+                        $photo = 'assets/images/mangoshake.jpg';
+                    } else {
+                        $photo = ($photo_slot++ % 2 === 0) ? 'assets/images/chicken.jpg' : 'assets/images/sisig.jpg';
+                    }
                 } else {
-                    $photo = ($photo_slot++ % 2 === 0) ? 'chicken.jpg' : 'sisig.jpg';
+                    $photo = $uploaded_img;
                 }
                 ?>
                 <article class="item<?= $is_sold_out ? ' is-sold-out' : '' ?>">
-                    <img class="item-img" src="<?= BASE_URL ?>assets/images/<?= $photo ?>"
+                    <img class="item-img" src="<?= BASE_URL . htmlspecialchars($photo) ?>"
                          alt="<?= htmlspecialchars($item['item_name']) ?>" loading="lazy">
 
                     <div class="item-body">

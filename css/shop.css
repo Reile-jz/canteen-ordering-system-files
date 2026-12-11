@@ -1256,7 +1256,8 @@ main.container > .alert {
     }
 
     .about-grid {
-        grid-template-columns: 1fr 1fr;
+        /* single column below canteen-photo after removing Ratings & reviews */
+        grid-template-columns: 1fr;
     }
 
     .canteen-photo {
@@ -1316,7 +1317,8 @@ main.container > .alert {
     }
 
     .about-grid {
-        grid-template-columns: 1.1fr 1fr 1fr;
+        /* keep Contact us full-width under canteen-photo with no empty column */
+        grid-template-columns: 1fr;
         align-items: start;
     }
 

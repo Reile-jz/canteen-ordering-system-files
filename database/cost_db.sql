@@ -1,5 +1,4 @@
-CREATE DATABASE IF NOT EXISTS cost_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE cost_db;
+
 
 -- 1. USERS (Buyers at Sellers)
 CREATE TABLE users (
@@ -7,7 +6,8 @@ CREATE TABLE users (
     full_name VARCHAR(100) NOT NULL,
     email VARCHAR(100) NOT NULL UNIQUE,
     password VARCHAR(255) NOT NULL,
-    role ENUM('buyer', 'seller') NOT NULL DEFAULT 'buyer',
+    -- added 'admin' role for the Admin Dashboard
+    role ENUM('buyer', 'seller', 'admin') NOT NULL DEFAULT 'buyer',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
@@ -74,7 +74,8 @@ CREATE TABLE order_items (
 INSERT INTO users (id, full_name, email, password, role) VALUES
 (1, 'Canteen 1 Owner', 'canteen1@qcu.edu.ph', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'seller'),
 (2, 'Canteen 2 Owner', 'canteen2@qcu.edu.ph', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'seller'),
-(3, 'Juan Dela Cruz', 'student@qcu.edu.ph', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'buyer');
+(3, 'Juan Dela Cruz', 'student@qcu.edu.ph', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'buyer'),
+(4, 'System Admin', 'admin@qcu.edu.ph', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin');
 
 INSERT INTO shops (id, owner_id, shop_name, description, is_open) VALUES
 (1, 1, 'Canteen 1', 'Rice meals, merienda, breakfast, at tinapay para sa mga QCUians.', 1),

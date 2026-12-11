@@ -11,6 +11,26 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST' || !isset($_SESSION['user_id']) || ($_
 $shop_id = (int)$_SESSION['shop_id'];
 $action = $_POST['action'] ?? '';
 
+// Helper to validate and save an optional dish image upload
+function uploadDishImage($fileKey = 'image') {
+    if (!isset($_FILES[$fileKey]) || $_FILES[$fileKey]['error'] !== UPLOAD_ERR_OK) {
+        return null;
+    }
+    $ext = strtolower(pathinfo($_FILES[$fileKey]['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp'])) {
+        return false;
+    }
+    $dir = "../uploads/dishes/";
+    if (!is_dir($dir)) {
+        mkdir($dir, 0777, true);
+    }
+    $filename = "dish_" . time() . "_" . rand(100, 999) . "." . $ext;
+    if (move_uploaded_file($_FILES[$fileKey]['tmp_name'], $dir . $filename)) {
+        return $filename;
+    }
+    return false;
+}
+
 // ==========================================
 // 1. OPEN / CLOSE SHOP TOGGLE
 // ==========================================
@@ -75,9 +95,16 @@ if ($action === 'add_item') {
     $desc = trim($_POST['description'] ?? '');
     $price = (float)($_POST['price'] ?? 0);
     $stock = (int)($_POST['stock'] ?? 0);
+    // save optional uploaded dish image
+    $image = uploadDishImage('image');
+    if ($image === false) {
+        $_SESSION['error'] = "JPG, PNG, o WEBP image lang ang pwede i-upload.";
+        header("Location: " . BASE_URL . "seller/manage.php");
+        exit;
+    }
 
-    $stmt = mysqli_prepare($conn, "INSERT INTO shop_items (shop_id, item_name, category, description, price, stock, is_available) VALUES (?, ?, ?, ?, ?, ?, 1)");
-    mysqli_stmt_bind_param($stmt, "isssdi", $shop_id, $name, $category, $desc, $price, $stock);
+    $stmt = mysqli_prepare($conn, "INSERT INTO shop_items (shop_id, item_name, category, description, price, stock, is_available, image) VALUES (?, ?, ?, ?, ?, ?, 1, ?)");
+    mysqli_stmt_bind_param($stmt, "isssdis", $shop_id, $name, $category, $desc, $price, $stock, $image);
     mysqli_stmt_execute($stmt);
     $_SESSION['success'] = "Nadagdag na sa menu ang " . $name . ".";
     header("Location: " . BASE_URL . "seller/manage.php");
@@ -93,9 +120,21 @@ if ($action === 'edit_item') {
     $category = trim($_POST['category'] ?? '');
     $desc = trim($_POST['description'] ?? '');
     $price = (float)($_POST['price'] ?? 0);
+    // save optional replacement dish image; keep existing if none uploaded
+    $image = uploadDishImage('image');
+    if ($image === false) {
+        $_SESSION['error'] = "JPG, PNG, o WEBP image lang ang pwede i-upload.";
+        header("Location: " . BASE_URL . "seller/manage.php");
+        exit;
+    }
 
-    $stmt = mysqli_prepare($conn, "UPDATE shop_items SET item_name = ?, category = ?, description = ?, price = ? WHERE id = ? AND shop_id = ?");
-    mysqli_stmt_bind_param($stmt, "sssdii", $name, $category, $desc, $price, $item_id, $shop_id);
+    if ($image !== null) {
+        $stmt = mysqli_prepare($conn, "UPDATE shop_items SET item_name = ?, category = ?, description = ?, price = ?, image = ? WHERE id = ? AND shop_id = ?");
+        mysqli_stmt_bind_param($stmt, "sssdsii", $name, $category, $desc, $price, $image, $item_id, $shop_id);
+    } else {
+        $stmt = mysqli_prepare($conn, "UPDATE shop_items SET item_name = ?, category = ?, description = ?, price = ? WHERE id = ? AND shop_id = ?");
+        mysqli_stmt_bind_param($stmt, "sssdii", $name, $category, $desc, $price, $item_id, $shop_id);
+    }
     mysqli_stmt_execute($stmt);
     $_SESSION['success'] = "Na-update na yung dish details.";
     header("Location: " . BASE_URL . "seller/manage.php");

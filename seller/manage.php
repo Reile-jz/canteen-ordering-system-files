@@ -25,7 +25,8 @@ $itemsRes = mysqli_stmt_get_result($stmt);
 <!-- Add New Dish -->
 <div class="card" style="margin-bottom:24px;">
     <h3 style="margin-bottom:14px;">+ Add New Dish</h3>
-    <form action="<?= BASE_URL ?>actions/seller_process.php" method="POST" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px; align-items:end;">
+    <!-- enctype added so seller can upload a dish image when adding a dish -->
+    <form action="<?= BASE_URL ?>actions/seller_process.php" method="POST" enctype="multipart/form-data" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap:12px; align-items:end;">
         <input type="hidden" name="action" value="add_item">
         <div class="form-group" style="margin:0;">
             <label>Dish Name</label>
@@ -47,6 +48,11 @@ $itemsRes = mysqli_stmt_get_result($stmt);
             <label>Stock</label>
             <input type="number" min="0" name="stock" value="20" class="form-control" required>
         </div>
+        <!-- optional dish photo upload -->
+        <div class="form-group" style="margin:0;">
+            <label>Dish Image</label>
+            <input type="file" name="image" accept="image/*" class="form-control">
+        </div>
         <button type="submit" class="btn btn-primary">Add Dish</button>
     </form>
 </div>
@@ -67,9 +73,17 @@ $itemsRes = mysqli_stmt_get_result($stmt);
             <?php while ($item = mysqli_fetch_assoc($itemsRes)): ?>
                 <tr>
                     <td>
-                        <strong><?= htmlspecialchars($item['item_name']) ?></strong>
-                        <span style="font-size:0.8rem; color:var(--accent);">(<?= htmlspecialchars($item['category']) ?>)</span><br>
-                        <small style="color:var(--muted);"><?= htmlspecialchars($item['description'] ?? '') ?></small>
+                        <!-- show dish thumbnail if uploaded, alongside dish details -->
+                        <div style="display:flex; align-items:center; gap:10px;">
+                            <?php if (!empty($item['image']) && file_exists(__DIR__ . '/../uploads/dishes/' . $item['image'])): ?>
+                                <img src="<?= BASE_URL ?>uploads/dishes/<?= htmlspecialchars($item['image']) ?>" alt="" style="width:48px; height:48px; object-fit:cover; border-radius:8px; flex:none; border:1px solid var(--border);">
+                            <?php endif; ?>
+                            <div>
+                                <strong><?= htmlspecialchars($item['item_name']) ?></strong>
+                                <span style="font-size:0.8rem; color:var(--accent);">(<?= htmlspecialchars($item['category']) ?>)</span><br>
+                                <small style="color:var(--muted);"><?= htmlspecialchars($item['description'] ?? '') ?></small>
+                            </div>
+                        </div>
                     </td>
                     <td><strong>₱<?= number_format($item['price'], 2) ?></strong></td>
                     <td>
@@ -112,13 +126,16 @@ $itemsRes = mysqli_stmt_get_result($stmt);
             <h3>Edit Dish</h3>
             <button type="button" onclick="document.getElementById('editModal').classList.remove('active')" style="background:none; border:none; font-size:1.4rem; cursor:pointer;">&times;</button>
         </div>
-        <form action="<?= BASE_URL ?>actions/seller_process.php" method="POST">
+        <!-- enctype added so seller can update a dish image when editing -->
+        <form action="<?= BASE_URL ?>actions/seller_process.php" method="POST" enctype="multipart/form-data">
             <input type="hidden" name="action" value="edit_item">
             <input type="hidden" name="item_id" id="edit_id">
             <div class="form-group"><label>Dish Name</label><input type="text" name="item_name" id="edit_name" class="form-control" required></div>
             <div class="form-group"><label>Category</label><input type="text" name="category" id="edit_cat" class="form-control" required></div>
             <div class="form-group"><label>Description</label><input type="text" name="description" id="edit_desc" class="form-control"></div>
             <div class="form-group"><label>Price (₱)</label><input type="number" step="0.01" min="1" name="price" id="edit_price" class="form-control" required></div>
+            <!-- optional new image upload to replace the dish photo -->
+            <div class="form-group"><label>Change Image (Optional)</label><input type="file" name="image" id="edit_image" accept="image/*" class="form-control"></div>
             <button type="submit" class="btn btn-primary" style="width:100%;">Save Changes</button>
         </form>
     </div>

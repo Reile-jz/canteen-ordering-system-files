@@ -45,6 +45,12 @@ if ($action === 'login') {
             exit;
         }
 
+        // Kung admin, dalhin sa Admin Dashboard
+        if ($user['role'] === 'admin') {
+            header("Location: " . BASE_URL . "admin/dashboard.php");
+            exit;
+        }
+
         // Kung buyer, ibalik sa pinanggalingang page (hal. checkout) o sa Home
         $_SESSION['success'] = "Welcome back, " . $user['full_name'] . "!";
         $target = $redirect ? $redirect : BASE_URL . "index.php";
