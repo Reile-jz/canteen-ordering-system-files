@@ -91,21 +91,21 @@ $shops_res = mysqli_query($conn, "SELECT * FROM shops ORDER BY id ASC");
             <div class="sbbcards">
             <div class="sbbcard">
 
-                <h3> 🏪 Choose a Shop</h3>
+                <h3>  Choose a Shop</h3>
                <p>Choose a Shop Browse available stalls <br> and discover what’s on the menu.</p>
 
        </div>
 
        <div class="sbbcard">
 
-                <h3>🛒 Add to Cart</h3>
+                <h3> Add to Cart</h3>
                 <p>Add to Cart Select your favorite food <br> and add them to your cart.</p>
 
        </div>
 
        <div class="sbbcard">
 
-                <h3>✅ Checkout &amp; Grab</h3>
+                <h3> Checkout &amp; Grab</h3>
                 <p>Checkout &amp; Grab Confirm your order, <br> save time, and enjoy your meal.</p>
 
        </div>
