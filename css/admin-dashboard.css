@@ -1,0 +1,13 @@
+/* ==========================================================================
+   Admin Dashboard — table header colour only.
+
+   Loaded by admin/dashboard.php only ($extra_css), so no other page is
+   affected. css/theme.css gives every th its own --milk-deep background, so
+   the colour has to be set on the th itself — painting <thead> alone stays
+   hidden behind the cells.
+   ========================================================================== */
+
+th {
+  background: #930400; /* unified: --wine, same red as Orders / Menu / Sales / Stock */
+  color: #fff7e6; /* unified: --milk */
+}

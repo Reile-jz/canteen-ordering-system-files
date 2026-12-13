@@ -255,7 +255,7 @@ include '../includes/navbar.php';
                         <?php else: ?>
                             <?php foreach ($detailedRows as $row): ?>
                                 <tr>
-                                    <td><span class="mono-label" style="color: #8E161D;"><?= htmlspecialchars($row['order_code']) ?></span></td>
+                                    <td><span class="mono-label" style="color: #930400;"><?= htmlspecialchars($row['order_code']) ?></span></td>
                                     <td><?= htmlspecialchars($row['buyer_name']) ?></td>
                                     <td><?= htmlspecialchars($row['pickup_time']) ?></td>
                                     <td><?= htmlspecialchars($row['payment_method']) ?></td>
@@ -287,10 +287,10 @@ include '../includes/navbar.php';
         });
     });
 
-    const redFill = '#8E161D';
-    const redBorder = '#680D13';
-    const blueFill = '#1D4ED8';
-    const blueBorder = '#1E3A8A';
+    const redFill = '#930400';    // unified: --wine (was #8E161D)
+    const redBorder = '#6f0300';  // unified: --wine-dark (was #680D13)
+    const blueFill = '#69a0e8';   // unified: --sky (was #1D4ED8)
+    const blueBorder = '#27456f'; // unified: navy (was #1E3A8A)
 
     new Chart(document.getElementById('dailySalesChart').getContext('2d'), {
         type: 'bar',

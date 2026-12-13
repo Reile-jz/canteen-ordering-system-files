@@ -11,6 +11,7 @@ if (!isset($_SESSION['user_id']) || ($_SESSION['role'] ?? '') !== 'admin') {
 
 $active_tab = (($_GET['tab'] ?? 'sellers') === 'buyers') ? 'buyers' : 'sellers';
 $page_title = "Admin Dashboard - QCU C.O.S.T.";
+$extra_css = ['css/admin-dashboard.css']; // red table heads, matching the buyer/seller tables
 include '../includes/navbar.php';
 
 // Fetch sellers with their linked shop info

@@ -3,17 +3,22 @@
    Only the panel / table / search rules are kept (body and navbar styles are
    already provided by the main system's theme.css + includes/navbar.php).
    Loaded by seller/orders.php only ($extra_css = ['css/seller-orders.css']).
+
+   COLOUR PASS (colour declarations only, no layout changes): every colour now
+   comes from the main system palette so Orders / Menu / Sales / Stock match —
+   wine #930400, wine-dark #6f0300, border #e6d6b8, surface #fffbf2,
+   text #2b1b18, muted #6d5b55, milk #fff7e6.
    ========================================================================== */
 
 /* Orders panel */
 .orders-panel {
   width: 100%;
   box-sizing: border-box;
-  background: rgba(255, 253, 245, 0.90); /* slightly transparent so the canteen photo stays visible */
+  background: rgba(255, 251, 242, 0.90); /* unified: --surface #fffbf2 (was rgba(255,253,245,...)) — still see-through */
   backdrop-filter: blur(3px);
   border-radius: 15px;
   padding: clamp(15px, 3vw, 42px);
-  box-shadow: 0 8px 24px rgba(65, 39, 18, 0.08);
+  box-shadow: 0 8px 24px rgba(147, 4, 0, 0.07); /* unified: theme shadow tint (was rgba(65,39,18,0.08)) */
 }
 
 .panel-heading {
@@ -26,7 +31,7 @@
 
 .panel-heading h1 {
   margin: 0;
-  color: #382b22;
+  color: #2b1b18; /* unified: --text (was #382b22) */
   font-family: Arial, sans-serif;
   font-size: clamp(23px, 2.4vw, 34px);
 }
@@ -36,16 +41,16 @@
   align-items: center;
   gap: 8px;
   background: #fff;
-  border: 1px solid #d9cba9;
+  border: 1px solid #e6d6b8; /* unified: --border (was #d9cba9) */
   border-radius: 22px;
   padding: 11px 16px;
-  color: #7c6b59;
+  color: #6d5b55; /* unified: --muted (was #7c6b59) */
   transition: .2s;
 }
 
 .search-wrap:focus-within {
-  border-color: #920700;
-  box-shadow: 0 0 0 3px #9207001c;
+  border-color: #930400; /* unified: --wine (was #920700) */
+  box-shadow: 0 0 0 3px #9304001c; /* unified: --wine focus ring (was #9207001c) */
 }
 
 .search-wrap span {
@@ -58,7 +63,7 @@
   border: 0;
   outline: 0;
   background: transparent;
-  color: #332820;
+  color: #2b1b18; /* unified: --text (was #332820) */
   font: 14px Arial, sans-serif;
 }
 
@@ -71,17 +76,20 @@
   width: 100%;
   min-width: 760px;
   border-collapse: collapse;
-  color: #40372f;
+  color: #2b1b18; /* unified: --text (was #40372f) */
 }
 
+/* RED table head — was the tan/skin tone #d8c6a5, now the same red as every
+   other accent in the system */
 .orders-table thead {
-  background: #d8c6a5;
+  background: #930400; /* unified: --wine (was #d8c6a5 tan) */
 }
 
 .orders-table th {
   padding: 16px 14px;
   text-align: left;
-  color: #fffdf5;
+  color: #fff7e6; /* unified: --milk (was #fffdf5) */
+  background: #930400; /* unified: --wine — MUST be on the th, because theme.css th{background:var(--milk-deep)} paints each cell over the thead */
   font-size: 14px;
   font-weight: 700;
   white-space: nowrap;
@@ -97,7 +105,7 @@
 
 .orders-table td {
   padding: 20px 14px;
-  border-bottom: 1px solid #eee5d4;
+  border-bottom: 1px solid #e6d6b8; /* unified: --border (was #eee5d4) */
   vertical-align: middle;
   font-size: 14px;
 }
@@ -122,7 +130,7 @@
 }
 
 .customer-cell span {
-  color: #796e62;
+  color: #6d5b55; /* unified: --muted (was #796e62) */
   overflow-wrap: anywhere;
 }
 
@@ -136,10 +144,10 @@
 }
 
 .status-select {
-  border: 1px solid #d8c6a5;
+  border: 1px solid #e6d6b8; /* unified: --border (was #d8c6a5) */
   border-radius: 8px;
-  background: #fffdf5;
-  color: #514236;
+  background: #fffbf2; /* unified: --surface (was #fffdf5) */
+  color: #2b1b18; /* unified: --text (was #514236) */
   padding: 8px 10px;
   font: inherit;
 }
@@ -156,46 +164,48 @@
   border: 0;
   border-radius: 20px;
   padding: 10px 18px;
-  background: #920700;
-  color: #fff;
+  background: #930400; /* unified: --wine (was #920700) */
+  color: #fff7e6; /* unified: --milk (was #fff) */
   font: inherit;
   font-weight: 700;
   cursor: pointer;
 }
 
 .delete-btn:hover {
-  background: #6f0500;
+  background: #6f0300; /* unified: --wine-dark (was #6f0500) */
 }
 
 .table-note {
   margin: 18px 0 0;
-  color: #8a7c6d;
+  color: #6d5b55; /* unified: --muted (was #8a7c6d) */
   font-size: 12px;
 }
 
-/* row colours per real order status (the mockup only had Processing/Completed/Cancelled) */
+/* row colours per real order status (the mockup only had Processing/Completed/Cancelled)
+   COLOUR PASS: re-based onto the main theme's own .badge-* hexes so the row
+   tints match the status badges elsewhere in the system. */
 .orders-table tbody tr.status-pending td {
-  background-color: #f3f0ea;
+  background-color: #f8f5f0; /* unified: --cream, same family as .badge-unpaid (was #f3f0ea) */
 }
 
 .orders-table tbody tr.status-preparing td {
-  background-color: #fff0b8;
-  color: #765600;
+  background-color: #fef3c7; /* unified: .badge-warning bg (was #fff0b8) */
+  color: #92400e; /* unified: .badge-warning text (was #765600) */
 }
 
 .orders-table tbody tr.status-ready td {
-  background-color: #d9f5e3;
-  color: #17603c;
+  background-color: #ccfbf1; /* unified: .badge-ready bg (was #d9f5e3) */
+  color: #0f766e; /* unified: .badge-ready text (was #17603c) */
 }
 
 .orders-table tbody tr.status-completed td {
-  background-color: #cde7ff;
-  color: #174b78;
+  background-color: #dcfce7; /* unified: .badge-completed bg (was #cde7ff) */
+  color: #166534; /* unified: .badge-completed text (was #174b78) */
 }
 
 .orders-table tbody tr.status-cancelled td {
-  background-color: #ffd6d6;
-  color: #a00000;
+  background-color: #fee2e2; /* unified: .badge-danger bg (was #ffd6d6) */
+  color: #991b1b; /* unified: .badge-danger text (was #a00000) */
 }
 
 @media (max-width: 900px) {

@@ -5,6 +5,12 @@
    body / navbar / button / table rules from that theme are already provided
    by the main system's css/theme.css, and importing them would restyle the
    shared navbar. Everything below is scoped under .stats-page.
+
+   COLOUR PASS (colour declarations only, no layout changes):
+   - one palette with the rest of the system: wine #930400, wine-dark #6f0300,
+     border #e6d6b8, surface #fffbf2, text #2b1b18, muted #6d5b55.
+   - filter + sub-tab states now use the system blue: hover = --sky-soft
+     #dde9f9 with navy #27456f text, selected = --sky #69a0e8 with white text.
    ========================================================================== */
 
 .stats-page .page-wrap {
@@ -19,12 +25,12 @@
   align-items: center;
   gap: 12px 18px;
   background: #FFFFFF;
-  border: 1px solid #E2D6C5;
-  border-left: 4px solid #8E161D;
+  border: 1px solid #e6d6b8; /* unified: --border (was #E2D6C5) */
+  border-left: 4px solid #930400; /* unified: --wine (was #8E161D) */
   border-radius: 12px;
   padding: 12px 16px;
   margin-bottom: 14px;
-  box-shadow: 0 4px 16px rgba(34, 27, 24, 0.05);
+  box-shadow: 0 4px 16px rgba(147, 4, 0, 0.07); /* unified: theme shadow tint (was rgba(34,27,24,.05)) */
 }
 
 .stats-page .title-group h1 {
@@ -53,30 +59,37 @@
   padding: 6px 12px;
   font-size: 0.82rem;
   border-radius: 7px;
-  border: 1px solid #D8B4B8;
+  border: 1px solid #e6d6b8; /* unified: --border (was #D8B4B8 pink) */
   background: #FFFFFF;
-  color: #8E161D;
+  color: #930400; /* unified: --wine (was #8E161D) */
   font-weight: 600;
   cursor: pointer;
   text-decoration: none;
   display: inline-block;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; /* added: smooth hover like the sub-tabs */
 }
 
+/* hover = light system blue with navy text (readable) */
 .stats-page .filter-btn:hover {
-  background: #FDECEE;
+  background: #dde9f9; /* unified: --sky-soft */
+  color: #27456f; /* unified: navy on light blue, same as .open-pill */
+  border-color: #69a0e8; /* unified: --sky */
   text-decoration: none;
 }
 
+/* selected = system sky blue with white text (Today / This Week / Custom now
+   share ONE selected colour instead of the old red + blue split) */
 .stats-page .filter-btn.is-active {
-  background: #8E161D;
-  color: #FFFFFF;
-  border-color: #8E161D;
+  background: #69a0e8; /* unified: --sky (was #8E161D) */
+  color: #FFFFFF; /* white text */
+  border-color: #69a0e8; /* unified: --sky (was #8E161D) */
 }
 
+/* kept so the old markup still works — the Custom button now matches Today/This Week */
 .stats-page .filter-btn.is-active-blue {
-  background: #1D4ED8;
+  background: #69a0e8; /* unified: --sky (was #1D4ED8) */
   color: #FFFFFF;
-  border-color: #1D4ED8;
+  border-color: #69a0e8; /* unified: --sky (was #1D4ED8) */
 }
 
 /* ---------- KPI strip ---------- */
@@ -96,19 +109,19 @@
   font-family: 'Bitter', Georgia, serif;
   font-size: 1.35rem;
   font-weight: 700;
-  color: #221B18;
+  color: #2b1b18; /* unified: --text (was #221B18) */
   margin-top: 2px;
 }
 
 .stats-page .card-red-blue {
   background: #FFFFFF;
-  border: 1px solid #E2D6C5;
-  border-left: 4px solid #8E161D;
-  box-shadow: 0 4px 16px rgba(34, 27, 24, 0.05);
+  border: 1px solid #e6d6b8; /* unified: --border (was #E2D6C5) */
+  border-left: 4px solid #930400; /* unified: --wine (was #8E161D) */
+  box-shadow: 0 4px 16px rgba(147, 4, 0, 0.07); /* unified: theme shadow tint (was rgba(34,27,24,.05)) */
 }
 
 .stats-page .card-blue-accent {
-  border-left-color: #1D4ED8;
+  border-left-color: #69a0e8; /* unified: --sky (was #1D4ED8) */
 }
 
 .stats-page .mono-label {
@@ -116,7 +129,7 @@
   font-size: 0.72rem;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #6C5F56;
+  color: #6d5b55; /* unified: --muted (was #6C5F56) */
 }
 
 .stats-page .eyebrow {
@@ -124,17 +137,41 @@
   font-size: 0.72rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: #8E161D;
+  color: #930400; /* unified: --wine (was #8E161D) */
   margin-bottom: 2px;
 }
 
 .stats-page .text-muted {
-  color: #6C5F56;
+  color: #6d5b55; /* unified: --muted (was #6C5F56) */
 }
 
 .stats-page .badge-blue {
-  background: #EBF2FF;
-  color: #1E3A8A;
+  background: #dde9f9; /* unified: --sky-soft (was #EBF2FF) */
+  color: #27456f; /* unified: navy (was #1E3A8A) */
+}
+
+/* the "Completed Only" pill next to the sub-tabs → light system-blue pill */
+.stats-page .badge-completed {
+  background: #dde9f9; /* unified: --sky-soft (theme default was green #dcfce7) */
+  color: #27456f; /* unified: navy, same as .open-pill */
+}
+
+/* ---------- table heads (Sales + Stock) ----------
+   theme.css gives every th its own --milk-deep background, so the colour has to
+   be set on the th itself - painting <thead> alone stays hidden behind the cells. */
+.stats-page th {
+  background: #930400; /* unified: --wine, same red as Orders / Menu / Admin */
+  color: #fff7e6; /* unified: --milk */
+}
+
+/* row just saved with the Quick Adjust buttons — flashes then fades back */
+.stats-page tbody tr.is-updated td {
+  animation: stockFlash 1.8s ease-out;
+}
+
+@keyframes stockFlash {
+  from { background-color: #dcfce7; } /* unified: success tint */
+  to   { background-color: transparent; }
 }
 
 /* ---------- sub-tabs ---------- */
@@ -150,16 +187,16 @@
 .stats-page .subtabs {
   display: inline-flex;
   gap: 4px;
-  background: #F3ECE1;
+  background: #f8ecd2; /* unified: --milk-deep (was #F3ECE1) */
   padding: 4px;
   border-radius: 7px;
-  border: 1px solid #E2D6C5;
+  border: 1px solid #e6d6b8; /* unified: --border (was #E2D6C5) */
 }
 
 .stats-page .subtab-btn {
   border: none;
   background: transparent;
-  color: #221B18;
+  color: #2b1b18; /* unified: --text (was #221B18) */
   font-family: 'Inter', system-ui, sans-serif;
   font-weight: 600;
   font-size: 0.84rem;
@@ -169,14 +206,16 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
+/* hover = light system blue (Statistics / Summary / Detailed) */
 .stats-page .subtab-btn:hover {
-  background: #FDECEE;
-  color: #8E161D;
+  background: #dde9f9; /* unified: --sky-soft (was #FDECEE pink) */
+  color: #27456f; /* unified: navy (was #8E161D) */
 }
 
+/* selected = system sky blue with white text */
 .stats-page .subtab-btn.active {
-  background: #8E161D;
-  color: #FFFFFF;
+  background: #69a0e8; /* unified: --sky (was #8E161D) */
+  color: #FFFFFF; /* white text */
 }
 
 .stats-page .tab-panel {
@@ -185,6 +224,12 @@
 
 .stats-page .tab-panel.active {
   display: block;
+}
+
+/* the Completed status pill in the Detailed table → same light-blue pill */
+.stats-page #tab-detailed .badge-ready {
+  background: #dde9f9; /* unified: --sky-soft (theme default was teal #ccfbf1) */
+  color: #27456f; /* unified: navy */
 }
 
 /* ---------- charts ---------- */
@@ -227,17 +272,17 @@
   padding: 5px 9px;
   font-size: 0.78rem;
   border-radius: 7px;
-  border: 1px solid #E2D6C5;
-  background: #F3ECE1;
-  color: #221B18;
+  border: 1px solid #e6d6b8; /* unified: --border (was #E2D6C5) */
+  background: #f8ecd2; /* unified: --milk-deep (was #F3ECE1) */
+  color: #2b1b18; /* unified: --text (was #221B18) */
   font-weight: 600;
   cursor: pointer;
 }
 
 .stats-page .mini-btn:hover {
-  border-color: #1D4ED8;
-  background: #EBF2FF;
-  color: #1D4ED8;
+  border-color: #69a0e8; /* unified: --sky (was #1D4ED8) */
+  background: #dde9f9; /* unified: --sky-soft (was #EBF2FF) */
+  color: #27456f; /* unified: navy (was #1D4ED8) */
 }
 
 .stats-page .alert-banner {
@@ -246,7 +291,7 @@
   margin-bottom: 14px;
   font-size: 0.88rem;
   font-weight: 600;
-  border: 1px solid #E2D6C5;
+  border: 1px solid #e6d6b8; /* unified: --border (was #E2D6C5) */
 }
 
 @media (max-width: 860px) {

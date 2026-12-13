@@ -31,12 +31,12 @@ while ($row = mysqli_fetch_assoc($res)) {
 }
 ?>
 
-<h1 style="margin-bottom:6px; color:#ffffff;"><?= htmlspecialchars($_SESSION['shop_name']) ?> - Inquiries</h1>
-<p style="color:rgba(255,255,255,0.85); margin-bottom:22px;">Dito pumapasok lahat nung messages nung customers.</p>
+<h1 style="margin-bottom:6px; color:var(--text);"><?= htmlspecialchars($_SESSION['shop_name']) ?> - Inquiries</h1>
+<p style="color:var(--muted); margin-bottom:22px;">Dito pumapasok lahat nung messages nung customers.</p>
 
 <div id="inquiriesContainer">
     <!-- SECTION 1: PENDING INQUIRIES -->
-<h2 style="margin-bottom:12px; color:#ffffff;">Inquiries (<?= count($pending) ?>)</h2>
+<h2 style="margin-bottom:12px; color:var(--text);">Inquiries (<?= count($pending) ?>)</h2>
     <?php if (empty($pending)): ?>
         <div class="card" style="text-align:center; padding:28px; margin-bottom:28px;">
             <p style="color:var(--muted);">No new inquiries right now.</p>
@@ -53,7 +53,7 @@ while ($row = mysqli_fetch_assoc($res)) {
                         <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
                             Sent: <?= date('M d, Y h:i A', strtotime($inq['created_at'])) ?>
                         </p>
-                        <p style="background:#f9fafb; padding:12px; border-radius:8px; border:1px solid var(--border); font-size:0.94rem;">
+                        <p style="background:var(--surface); padding:12px; border-radius:8px; border:1px solid var(--border); font-size:0.94rem;">
                             <?= nl2br(htmlspecialchars($inq['message'])) ?>
                         </p>
                     </div>
@@ -72,7 +72,7 @@ while ($row = mysqli_fetch_assoc($res)) {
     <?php endif; ?>
 
     <!-- SECTION 2: PROCESSED INQUIRIES -->
-<h2 style="margin-bottom:12px; color:#ffffff;">Processed (<?= count($processed) ?>)</h2>
+<h2 style="margin-bottom:12px; color:var(--text);">Processed (<?= count($processed) ?>)</h2>
     <?php if (empty($processed)): ?>
         <div class="card" style="text-align:center; padding:28px;">
             <p style="color:var(--muted);">No processed inquiries yet.</p>

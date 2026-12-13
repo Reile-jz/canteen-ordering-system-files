@@ -225,19 +225,8 @@ if ($is_buyer_logged_in) {
     <section class="c-page">
         <div class="contact-box">
 
-    <div class="contact-info">
-
-        <h3>Contact Us</h3>
-        <hr>
-        <p>📍 C.O.S.T. Canteen <br> QCU, Quezon City, Philippines</p>
-        <hr>
-        <p>📞 +63 345 678 6767</p>
-        <hr>
-        <p>📧 costcanteen@gmail.com</p>
-        <hr>
-        <p>🕒 Mon - Sat | 6:00 AM - 9:00 PM</p>
-
-    </div>
+    <!-- The 2-column "Contact Us" info panel was removed so the view matches the
+         other C.O.S.T. build: one narrow card that is just the inquiry form. -->
 
     <div class="contact-form">
 

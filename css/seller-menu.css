@@ -4,6 +4,10 @@
    auth modal or any other page. Generic rules (body / navbar / sidebar /
    .modal-backdrop) from the mockup are intentionally left out: the main
    system already provides them, and its auth modal uses the same class.
+
+   COLOUR PASS (colour declarations only, no layout changes): same palette as
+   Orders / Sales / Stock — wine #930400, wine-dark #6f0300, border #e6d6b8,
+   surface #fffbf2, text #2b1b18, muted #6d5b55, milk #fff7e6.
    ========================================================================== */
 
 .seller-menu-panel {
@@ -12,12 +16,12 @@
   margin: 0 auto;
   display: flex;
   flex-direction: column;
-  background: rgba(253, 248, 228, 0.90); /* see-through panel over the canteen photo */
+  background: rgba(255, 251, 242, 0.90); /* unified: --surface #fffbf2 (was rgba(253,248,228,...)) — still see-through over the canteen photo */
   backdrop-filter: blur(3px);
-  border: 1px solid #eadfbd;
+  border: 1px solid #e6d6b8; /* unified: --border (was #eadfbd) */
   border-radius: 20px;
   padding: 30px;
-  box-shadow: 0 8px 24px rgba(76, 32, 18, .09);
+  box-shadow: 0 8px 24px rgba(147, 4, 0, 0.07); /* unified: theme shadow tint (was rgba(76,32,18,.09)) */
 }
 
 .seller-menu-panel .topline {
@@ -36,8 +40,8 @@
 .seller-menu-panel .save-btn {
   border: 0;
   border-radius: 25px;
-  background: #920700;
-  color: #fff;
+  background: #930400; /* unified: --wine (was #920700) */
+  color: #fff7e6; /* unified: --milk (was #fff) */
   font-family: Arial, sans-serif;
   font-weight: bold;
   cursor: pointer;
@@ -48,12 +52,12 @@
 .seller-menu-panel .add-btn:hover,
 .seller-menu-panel .action-btn:hover,
 .seller-menu-panel .save-btn:hover {
-  background: #6e0803;
+  background: #6f0300; /* unified: --wine-dark (was #6e0803) */
   transform: translateY(-1px);
 }
 
 .seller-menu-panel .delete-btn {
-  background: #6f1110;
+  background: #6f0300; /* unified: --wine-dark (was #6f1110) */
 }
 
 .seller-menu-panel .action-btn {
@@ -71,7 +75,7 @@
 
 .seller-menu-panel .tools p {
   margin: 0;
-  color: #76665b;
+  color: #6d5b55; /* unified: --muted (was #76665b) */
   font-size: 14px;
   margin-right: auto;
 }
@@ -80,7 +84,7 @@
   width: 290px;
   flex: 0 1 290px;
   min-width: 0;
-  border: 1px solid #d9cba9;
+  border: 1px solid #e6d6b8; /* unified: --border (was #d9cba9) */
   border-radius: 22px;
   padding: 11px 16px;
   background: #fff;
@@ -89,8 +93,8 @@
 }
 
 .seller-menu-panel .search:focus {
-  border-color: #920700;
-  box-shadow: 0 0 0 3px #9207001c;
+  border-color: #930400; /* unified: --wine (was #920700) */
+  box-shadow: 0 0 0 3px #9304001c; /* unified: --wine focus ring (was #9207001c) */
   outline: none;
 }
 
@@ -112,14 +116,16 @@
   min-width: 790px;
 }
 
+/* RED table head — was the tan/skin tone #d8c6a5, now the system red */
 .seller-menu-panel thead {
-  background: #d8c6a5;
+  background: #930400; /* unified: --wine (was #d8c6a5 tan) */
 }
 
 .seller-menu-panel th {
   font-size: 13px;
   text-align: left;
-  color: #40372f;
+  color: #fff7e6; /* unified: --milk (was #40372f) */
+  background: #930400; /* unified: --wine — MUST be on the th, because theme.css th{background:var(--milk-deep)} paints each cell over the thead */
   padding: 15px 13px;
   white-space: nowrap;
 }
@@ -134,14 +140,14 @@
 
 .seller-menu-panel td {
   padding: 14px 13px;
-  border-bottom: 1px solid #eee6d7;
+  border-bottom: 1px solid #e6d6b8; /* unified: --border (was #eee6d7) */
   font-size: 14px;
   vertical-align: middle;
-  color: #241f1f;
+  color: #2b1b18; /* unified: --text (was #241f1f) */
 }
 
 .seller-menu-panel tbody tr:hover {
-  background: #fbf3df;
+  background: #f8ecd2; /* unified: --milk-deep (was #fbf3df) */
 }
 
 .seller-menu-panel .product-img {
@@ -149,7 +155,7 @@
   height: 58px;
   object-fit: cover;
   border-radius: 11px;
-  background: #eee5ce;
+  background: #f8ecd2; /* unified: --milk-deep (was #eee5ce) */
   display: grid;
   place-items: center;
   font-size: 26px;
@@ -157,21 +163,22 @@
 
 .seller-menu-panel .product-name {
   font-weight: bold;
-  color: #49332d;
+  color: #2b1b18; /* unified: --text (was #49332d) */
 }
 
-/* low / zero stock rows are highlighted, exactly like the mockup */
+/* low / zero stock rows are highlighted, exactly like the mockup
+   COLOUR PASS: re-based onto the theme's danger hexes */
 .seller-menu-panel tbody tr.out-of-stock {
-  background-color: #ffe0e0;
-  color: #a00000;
+  background-color: #fee2e2; /* unified: .badge-danger bg (was #ffe0e0) */
+  color: #991b1b; /* unified: .badge-danger text (was #a00000) */
 }
 
 .seller-menu-panel tbody tr.out-of-stock td {
-  border-color: #f5baba;
+  border-color: #fca5a5; /* unified: danger border (was #f5baba) */
 }
 
 .seller-menu-panel tbody tr.out-of-stock:hover {
-  background-color: #ffd0d0;
+  background-color: #fecaca; /* unified: danger hover, one step deeper (was #ffd0d0) */
 }
 
 .seller-menu-panel .actions {
@@ -184,7 +191,7 @@
 .seller-menu-panel .empty {
   text-align: center;
   padding: 35px;
-  color: #82786b;
+  color: #6d5b55; /* unified: --muted (was #82786b) */
 }
 
 .seller-menu-panel .footer {
@@ -198,8 +205,8 @@
   clear: both;
   margin-top: 18px;
   padding-top: 12px;
-  border-top: 1px solid #eadfbd;
-  color: #88796a;
+  border-top: 1px solid #e6d6b8; /* unified: --border (was #eadfbd) */
+  color: #6d5b55; /* unified: --muted (was #88796a) */
   font: 12px Arial, sans-serif;
 }
 
@@ -207,7 +214,7 @@
 #menuModal {
   position: fixed;
   inset: 0;
-  background: rgba(30, 10, 8, .72);
+  background: rgba(43, 27, 24, .72); /* unified: warm --text based overlay (was rgba(30,10,8,.72)) */
   display: none;
   align-items: center;
   justify-content: center;
@@ -223,7 +230,7 @@
   width: min(480px, 100%);
   max-height: 90vh;
   overflow: auto;
-  background: #fffdf4;
+  background: #fffbf2; /* unified: --surface (was #fffdf4) */
   border-radius: 18px;
   padding: 26px;
   box-shadow: 0 20px 60px #0005;
@@ -239,25 +246,25 @@
 #menuModal .modal h2 {
   margin: 0;
   font-size: 23px;
-  color: #3d2823;
+  color: #2b1b18; /* unified: --text (was #3d2823) */
 }
 
 #menuModal .close {
   border: 0;
-  background: #eee6d7;
+  background: #f8ecd2; /* unified: --milk-deep (was #eee6d7) */
   border-radius: 50%;
   width: 34px;
   height: 34px;
   font-size: 20px;
   cursor: pointer;
-  color: #49372f;
+  color: #2b1b18; /* unified: --text (was #49372f) */
 }
 
 #menuModal label {
   display: block;
   font: 13px Arial, sans-serif;
   font-weight: bold;
-  color: #62574b;
+  color: #6d5b55; /* unified: --muted (was #62574b) */
   margin: 13px 0 6px;
 }
 
@@ -265,12 +272,12 @@
 #menuModal select,
 #menuModal textarea {
   width: 100%;
-  border: 1px solid #d8cebc;
+  border: 1px solid #e6d6b8; /* unified: --border (was #d8cebc) */
   border-radius: 10px;
   padding: 11px 12px;
   background: white;
   font: 14px Arial, sans-serif;
-  color: #382f29;
+  color: #2b1b18; /* unified: --text (was #382f29) */
 }
 
 #menuModal textarea {
@@ -292,9 +299,9 @@
 }
 
 #menuModal .cancel {
-  border: 1px solid #d7cbbb;
-  background: #f5f0e7;
-  color: #594d42;
+  border: 1px solid #e6d6b8; /* unified: --border (was #d7cbbb) */
+  background: #f8ecd2; /* unified: --milk-deep (was #f5f0e7) */
+  color: #2b1b18; /* unified: --text (was #594d42) */
   border-radius: 24px;
   padding: 11px 18px;
   cursor: pointer;

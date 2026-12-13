@@ -663,7 +663,7 @@ width: 100%;
     justify-content: center;
     align-items:  center;
     margin-top: 0;
-    background-color: #f8f5f0a2;
+    background-color: transparent; /* other C.O.S.T. build: let the page photo show through (was #f8f5f0a2) */
     min-height: 100vh;
     gap: 50px;
     padding-top: 150px;
@@ -676,7 +676,7 @@ width: 100%;
 }
 .contact-box{
     width: 85%;
-    max-width: 900px;
+    max-width: 560px; /* single form card, as in the other build (was 900 two-column) */
 
     margin: 50px auto;
     padding: 40px;
@@ -685,7 +685,7 @@ width: 100%;
 
     border-radius: 25px;
 
-    display: flex;
+    display: block; /* no second column any more (was flex) */
     gap: 50px;
 
     box-shadow: 0 10px 20px rgba(0,0,0,.2);
@@ -1369,7 +1369,7 @@ main.container{
    }
    .contact-box{
       width: 100%;
-      max-width: 720px;
+      max-width: 560px; /* keep the single form card narrow on tablets too (was 720) */
       flex-direction: column;
       gap: 24px;
       padding: 24px 20px;

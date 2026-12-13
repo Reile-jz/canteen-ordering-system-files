@@ -14,6 +14,17 @@ $filterStatus = $_GET['status'] ?? 'all';
 $feedbackMsg = '';
 $feedbackType = 'ready';
 
+// The save now redirects back to the changed row (see below), so the message is
+// carried in a one-shot session flash instead of being printed straight away.
+if (!empty($_SESSION['stock_flash'])) {
+    $feedbackMsg = (string)$_SESSION['stock_flash'];
+    $feedbackType = (string)($_SESSION['stock_flash_type'] ?? 'ready');
+    unset($_SESSION['stock_flash'], $_SESSION['stock_flash_type']);
+}
+
+// Row that was just changed: highlight it + scroll target for the redirect below
+$updatedItemId = (int)($_GET['updated'] ?? 0);
+
 // Handle Stock Update / Quick Restock
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['item_id'])) {
     $itemId = (int)$_POST['item_id'];
@@ -48,6 +59,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['item_id'])) {
         if (mysqli_stmt_execute($updStmt)) {
             $feedbackMsg = "Updated stock for " . htmlspecialchars($currentItem['item_name']) . " to {$newStock}.";
             $feedbackType = $newStock === 0 ? 'danger' : ($newStock <= 5 ? 'warn' : 'ready');
+
+            // WHY THE QUICK BUTTONS LOOKED DEAD: the list is sorted by stock, so the
+            // item you just changed jumps elsewhere and the reload lands at the top.
+            // Store the message, then post/redirect/get straight to that row's anchor.
+            $_SESSION['stock_flash'] = $feedbackMsg;
+            $_SESSION['stock_flash_type'] = $feedbackType;
+            header("Location: " . BASE_URL . "seller/stock.php?" . http_build_query([
+                'status'  => $filterStatus,
+                'updated' => $itemId,
+            ]) . "#row-" . $itemId);
+            exit;
         } else {
             $feedbackMsg = "Hindi na-update ang stock. Pakicheck ang query.";
             $feedbackType = 'danger';
@@ -114,10 +136,10 @@ include '../includes/navbar.php';
     <?php if ($feedbackMsg !== ''): ?>
         <?php
             $bannerStyle = $feedbackType === 'danger'
-                ? 'background: #FDECEC; color: #991B1B;'
+                ? 'background: #fee2e2; color: #991b1b;'      // unified: .badge-danger hexes (was #FDECEC/#991B1B)
                 : ($feedbackType === 'warn'
-                    ? 'background: #FEF3C7; color: #92400E;'
-                    : 'background: #E6F6EC; color: #15693B;');
+                    ? 'background: #fef3c7; color: #92400e;'  // unified: .badge-warning hexes (was #FEF3C7/#92400E)
+                    : 'background: #dcfce7; color: #166534;'); // unified: .badge-completed hexes (was #E6F6EC/#15693B)
         ?>
         <div class="alert-banner" style="<?= $bannerStyle ?>">
             <?= $feedbackMsg ?>
@@ -178,7 +200,7 @@ include '../includes/navbar.php';
                                     $statusLabel = 'In Stock';
                                 }
                             ?>
-                            <tr>
+                            <tr id="row-<?= (int)$item['id'] ?>"<?= $updatedItemId === (int)$item['id'] ? ' class="is-updated"' : '' ?>>
                                 <td><strong><?= htmlspecialchars($item['item_name']) ?></strong></td>
                                 <td><span class="badge badge-blue"><?= htmlspecialchars($catVal) ?></span></td>
                                 <td>₱<?= number_format($priceVal, 2) ?></td>

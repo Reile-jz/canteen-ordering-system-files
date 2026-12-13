@@ -1,0 +1,4 @@
+﻿db_config.local.php
+assets/uploads/
+*.bak
+dbh.php
